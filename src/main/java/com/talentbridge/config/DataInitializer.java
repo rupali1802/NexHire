@@ -62,27 +62,27 @@ public class DataInitializer implements CommandLineRunner {
             List<Job> jobs = new ArrayList<>();
             
             // IT Sector
-            jobs.add(createJob(infosys, "Software Developer – Java", "Bangalore", 600000.0, 1000000.0, "Fresher", "Java, Spring Boot, MySQL", "Develop and maintain robust web applications.", JobType.FULL_TIME));
+            jobs.add(createJob(infosys, "Software Developer – Java", "Bangalore", 600000.0, 1000000.0, "Fresher", "Java, Spring Boot, MySQL", "Develop and maintain robust web applications in the Technology sector.", JobType.FULL_TIME));
             jobs.add(createJob(tcs, "Data Analyst", "Hyderabad", 500000.0, 800000.0, "1–3 years", "Python, SQL, Excel", "Analyze complex datasets to provide business insights.", JobType.FULL_TIME));
-            jobs.add(createJob(wipro, "Frontend Developer", "Chennai", 400000.0, 700000.0, "Fresher", "HTML, CSS, JavaScript", "Design and implement modern user interfaces.", JobType.FULL_TIME));
+            jobs.add(createJob(wipro, "Frontend Developer", "Chennai", 400000.0, 700000.0, "Fresher", "HTML, CSS, JavaScript", "Design and implement modern user interfaces with a focus on UI/UX Design.", JobType.FULL_TIME));
             jobs.add(createJob(google, "Senior Site Reliability Engineer", "Bangalore", 2500000.0, 4000000.0, "Senior", "Go, Kubernetes, Cloud", "Scaling and maintaining high availability systems.", JobType.FULL_TIME));
             jobs.add(createJob(startup, "AI/ML Intern", "Remote", 15000.0, 25000.0, "Fresher", "Python, PyTorch", "Research and develop ML models for predictive analysis.", JobType.INTERNSHIP));
 
             // Finance & HR
-            jobs.add(createJob(accenture, "Business Analyst", "Mumbai", 800000.0, 1500000.0, "Mid-level", "Consulting, Strategy", "Bridging the gap between IT and business teams.", JobType.FULL_TIME));
+            jobs.add(createJob(accenture, "Business Analyst", "Mumbai", 800000.0, 1500000.0, "Mid-level", "Consulting, Strategy", "Bridging the gap between IT and business teams in the Finance sector.", JobType.FULL_TIME));
             jobs.add(createJob(hcl, "HR Manager", "Delhi", 800000.0, 1200000.0, "Mid-level", "Recruitment, Payroll", "Oversee human resources operations and policy.", JobType.FULL_TIME));
             jobs.add(createJob(reliance, "Sales Executive", "Mumbai", 300000.0, 600000.0, "Fresher", "Communication, Sales", "Drive sales growth and maintain client relationships.", JobType.FULL_TIME));
 
             // Healthcare & Education
             jobs.add(createJob(apollo, "Staff Nurse", "Chennai", 250000.0, 500000.0, "Fresher", "Nursing, Patient Care", "Provide high-quality healthcare and patient support.", JobType.FULL_TIME));
-            jobs.add(createJob(startup, "EdTech Content Specialist", "Remote", 400000.0, 600000.0, "1–2 years", "Content Creation, LMS", "Design educational content for online learning.", JobType.FULL_TIME));
+            jobs.add(createJob(startup, "EdTech Content Specialist", "Remote", 400000.0, 600000.0, "1–2 years", "Content Creation, LMS", "Design Education content for online learning platforms.", JobType.FULL_TIME));
 
             // Marketing & Sales
             jobs.add(createJob(zomato, "Digital Marketing Executive", "Remote", 300000.0, 600000.0, "Fresher", "SEO, Social Media", "Manage social media campaigns and digital presence.", JobType.FULL_TIME));
             jobs.add(createJob(zomato, "Brand Manager", "Gurgaon", 1200000.0, 1800000.0, "Mid-level", "Branding, Marketing", "Develop and execute brand strategy.", JobType.FULL_TIME));
 
             // More Jobs to reach 25+
-            jobs.add(createJob(infosys, "Cloud Architect", "Pune", 1500000.0, 2500000.0, "Senior", "AWS, Azure", "Design cloud infrastructure solutions.", JobType.FULL_TIME));
+            jobs.add(createJob(infosys, "Cloud Architect", "Pune", 1500000.0, 2500000.0, "Senior", "AWS, Azure", "Design cloud infrastructure solutions and Systems Engineering.", JobType.FULL_TIME));
             jobs.add(createJob(tcs, "QA Automation Engineer", "Noida", 500000.0, 900000.0, "2–4 years", "Selenium, Jenkins", "Ensure software quality through automated testing.", JobType.FULL_TIME));
             jobs.add(createJob(wipro, "Network Engineer", "Bangalore", 450000.0, 800000.0, "1–3 years", "Cisco, Networking", "Manage and optimize enterprise network systems.", JobType.FULL_TIME));
             jobs.add(createJob(google, "Product Manager", "Hyderabad", 3000000.0, 5000000.0, "Senior", "Agile, Product Strategy", "Define the product roadmap and drive innovation.", JobType.FULL_TIME));
@@ -95,7 +95,7 @@ public class DataInitializer implements CommandLineRunner {
             jobs.add(createJob(wipro, "Cybersecurity Analyst", "Bangalore", 700000.0, 1300000.0, "Mid-level", "Pen-testing, Security", "Protect systems from cyber threats.", JobType.FULL_TIME));
             jobs.add(createJob(accenture, "Full Stack Developer", "Gurgaon", 900000.0, 1600000.0, "Mid-level", "React, Node.js, MongoDB", "Develop end-to-end web applications.", JobType.FULL_TIME));
             jobs.add(createJob(startup, "Content Writer Intern", "Remote", 10000.0, 15000.0, "Fresher", "Writing, SEO", "Write engaging blog posts and articles.", JobType.INTERNSHIP));
-            jobs.add(createJob(google, "Mobile App Developer", "Bangalore", 1200000.0, 2200000.0, "Mid-level", "Flutter, Dart", "Build cross-platform mobile applications.", JobType.FULL_TIME));
+            jobs.add(createJob(google, "Mobile App Developer", "Bangalore", 1200000.0, 2200000.0, "Mid-level", "Flutter, Dart", "Build cross-platform applications in Mobile Dev.", JobType.FULL_TIME));
             jobs.add(createJob(reliance, "Supply Chain Manager", "Ahmedabad", 1000000.0, 1800000.0, "Senior", "Logistics, Supply Chain", "Optimize product flow and logistics.", JobType.FULL_TIME));
             jobs.add(createJob(hcl, "Technical Support Engineer", "Chennai", 350000.0, 550000.0, "Fresher", "Troubleshooting", "Resolve technical issues for clients.", JobType.FULL_TIME));
             jobs.add(createJob(google, "DevOps Engineer", "Hyderabad", 1500000.0, 2500000.0, "Mid-level", "Docker, Terraform", "Automate infrastructure and deployment pipelines.", JobType.FULL_TIME));

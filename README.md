@@ -1,6 +1,6 @@
-# 🌉 TalentBridge - Modern Job Portal
+# 🌉 NexHire - Modern Job Portal
 
-TalentBridge is a premium, full-stack job portal designed to connect students with top-tier employers. Built with Spring Boot 3 and Thymeleaf, it features a modern SaaS-style interface, robust authentication, and an automated data seeding mechanism for immediate use.
+NexHire is a premium, full-stack job portal designed to connect students with top-tier employers. Built with Spring Boot 3 and Thymeleaf, it features a modern SaaS-style interface, robust authentication, and an automated data seeding mechanism for immediate use.
 
 ## 🚀 Live Features
 

@@ -10,7 +10,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("/jobs")
@@ -30,17 +36,25 @@ public class JobController {
                              @RequestParam(required = false) Double salaryMin,
                              @RequestParam(required = false) Double salaryMax,
                              Model model) {
-        List<Job> jobs;
+        Page<Job> jobPage;
         boolean hasFilters = keyword != null || location != null || jobType != null
                 || experienceLevel != null || salaryMin != null || salaryMax != null;
 
         if (hasFilters) {
-            jobs = jobService.searchJobs(keyword, location, jobType, experienceLevel, salaryMin, salaryMax);
+            jobPage = jobService.searchJobs(keyword, location, jobType, experienceLevel, salaryMin, salaryMax, PageRequest.of(0, 100));
         } else {
-            jobs = jobService.findActiveJobs();
+            jobPage = jobService.findActiveJobs(PageRequest.of(0, 100));
         }
 
-        model.addAttribute("jobs", jobs);
+        List<Map<String, Object>> jobListWithScore = jobPage.getContent().stream().map(job -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("job", job);
+            map.put("matchScore", 0);
+            return map;
+        }).toList();
+
+        model.addAttribute("jobsWithScore", jobListWithScore);
+        model.addAttribute("jobPage", jobPage);
         model.addAttribute("keyword", keyword);
         model.addAttribute("location", location);
         model.addAttribute("jobType", jobType);
@@ -49,14 +63,30 @@ public class JobController {
         model.addAttribute("salaryMax", salaryMax);
         model.addAttribute("jobTypes", JobType.values());
         model.addAttribute("locations", jobService.getDistinctLocations());
-        model.addAttribute("totalResults", jobs.size());
+        model.addAttribute("totalResults", jobPage.getTotalElements());
 
         return "student/browse-jobs";
     }
 
     @GetMapping("/{id}")
-    public String jobDetail(@PathVariable Long id, Model model) {
+    public String jobDetail(@PathVariable Long id, Model model, HttpSession session) {
         Job job = jobService.findById(id);
+        
+        // Feature 3: Increment view count
+        jobService.incrementViewCount(id);
+
+        // Feature 7: Recently Viewed Jobs
+        LinkedList<Long> recentlyViewed = (LinkedList<Long>) session.getAttribute("recentlyViewed");
+        if (recentlyViewed == null) {
+            recentlyViewed = new LinkedList<>();
+        }
+        recentlyViewed.remove(id); // Remove if already exists to move to front
+        recentlyViewed.addFirst(id);
+        if (recentlyViewed.size() > 5) {
+            recentlyViewed.removeLast();
+        }
+        session.setAttribute("recentlyViewed", recentlyViewed);
+
         model.addAttribute("job", job);
         return "student/job-detail";
     }

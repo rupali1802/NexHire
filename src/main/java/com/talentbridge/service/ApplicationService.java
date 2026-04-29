@@ -122,4 +122,26 @@ public class ApplicationService {
     public List<Application> getEmployerApplications(User employer) {
         return applicationRepository.findByJobEmployerOrderByAppliedAtDesc(employer);
     }
+
+    public void withdrawApplication(Long id, User user) {
+        Application application = findById(id);
+        if (!application.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("Unauthorized to withdraw this application");
+        }
+        if (application.getStatus() != ApplicationStatus.APPLIED) {
+            throw new RuntimeException("Can only withdraw applications that are still pending (APPLIED status)");
+        }
+        application.setStatus(ApplicationStatus.WITHDRAWN);
+        applicationRepository.save(application);
+        activityLogService.log("APPLICATION_WITHDRAWN", "Withdrew application for: " + application.getJob().getTitle(), user);
+    }
+
+    public java.util.Map<ApplicationStatus, Long> getEmployerStatusCounts(Long employerId) {
+        List<Object[]> results = applicationRepository.countByStatusForEmployer(employerId);
+        java.util.Map<ApplicationStatus, Long> counts = new java.util.HashMap<>();
+        for (Object[] result : results) {
+            counts.put((ApplicationStatus) result[0], (Long) result[1]);
+        }
+        return counts;
+    }
 }

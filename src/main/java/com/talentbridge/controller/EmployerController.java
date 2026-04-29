@@ -14,8 +14,13 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.security.Principal;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/employer")
@@ -40,14 +45,19 @@ public class EmployerController {
         User user = userService.findByEmail(principal.getName());
         List<Job> jobs = jobService.findEmployerJobs(user);
         List<Application> allApps = applicationService.getEmployerApplications(user);
-        long shortlisted = allApps.stream().filter(a -> a.getStatus() == ApplicationStatus.SHORTLISTED).count();
-        long pending = allApps.stream().filter(a -> a.getStatus() == ApplicationStatus.APPLIED).count();
-
+        
+        Map<ApplicationStatus, Long> statusCounts = applicationService.getEmployerStatusCounts(user.getId());
+        
         model.addAttribute("user", user);
         model.addAttribute("totalJobs", jobs.size());
         model.addAttribute("totalApplications", allApps.size());
-        model.addAttribute("shortlistedCount", shortlisted);
-        model.addAttribute("pendingCount", pending);
+        model.addAttribute("shortlistedCount", statusCounts.getOrDefault(ApplicationStatus.SHORTLISTED, 0L));
+        model.addAttribute("pendingCount", statusCounts.getOrDefault(ApplicationStatus.APPLIED, 0L));
+        model.addAttribute("reviewCount", statusCounts.getOrDefault(ApplicationStatus.UNDER_REVIEW, 0L));
+        model.addAttribute("rejectedCount", statusCounts.getOrDefault(ApplicationStatus.REJECTED, 0L));
+        model.addAttribute("withdrawnCount", statusCounts.getOrDefault(ApplicationStatus.WITHDRAWN, 0L));
+        model.addAttribute("statusCounts", statusCounts);
+        model.addAttribute("totalViews", jobs.stream().mapToInt(com.talentbridge.entity.Job::getViewCount).sum());
         model.addAttribute("recentJobs", jobs.stream().limit(5).toList());
         model.addAttribute("recentApplications", allApps.stream().limit(5).toList());
         model.addAttribute("unreadCount", notificationService.getUnreadCount(user));
@@ -182,5 +192,39 @@ public class EmployerController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/employer/change-password";
+    }
+
+    @GetMapping("/export-applicants/{jobId}")
+    public void exportApplicants(@PathVariable Long jobId, Principal principal, HttpServletResponse response) throws IOException {
+        User user = userService.findByEmail(principal.getName());
+        Job job = jobService.findById(jobId);
+        if (!job.getEmployer().getId().equals(user.getId())) {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
+
+        List<Application> apps = applicationService.getJobApplications(job);
+
+        response.setContentType("text/csv");
+        response.setHeader("Content-Disposition", "attachment; filename=\"applicants_" + jobId + ".csv\"");
+
+        PrintWriter writer = response.getWriter();
+        writer.println("ID,Applicant Name,Email,Phone,Applied On,Status,Experience,Skills");
+
+        for (Application app : apps) {
+            User applicant = app.getUser();
+            writer.println(String.format("%d,%s,%s,%s,%s,%s,%s,\"%s\"",
+                    app.getId(),
+                    applicant.getFullName(),
+                    applicant.getEmail(),
+                    applicant.getPhone() != null ? applicant.getPhone() : "-",
+                    app.getAppliedAt().toString(),
+                    app.getStatus().getDisplayName(),
+                    applicant.getExperience() != null ? applicant.getExperience() : "-",
+                    applicant.getSkills() != null ? applicant.getSkills().replace("\"", "\"\"") : "-"
+            ));
+        }
+        writer.flush();
+        writer.close();
     }
 }

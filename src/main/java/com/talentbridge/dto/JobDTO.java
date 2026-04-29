@@ -32,8 +32,12 @@ public class JobDTO {
 
     private LocalDate applicationDeadline;
     private Long employerId;
+    private boolean urgent;
 
     // Getters and Setters
+
+    public boolean isUrgent() { return urgent; }
+    public void setUrgent(boolean urgent) { this.urgent = urgent; }
 
     public Long getEmployerId() { return employerId; }
     public void setEmployerId(Long employerId) { this.employerId = employerId; }

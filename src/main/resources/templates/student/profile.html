@@ -48,7 +48,10 @@
                                 <label class="form-label" id="fileLabel">Choose File (PDF, DOC, DOCX — Max 5MB)</label>
                                 <input type="file" name="resume" id="resumeInput" class="form-control" accept=".pdf,.doc,.docx" required>
                             </div>
-                            <button type="submit" class="btn btn-primary btn-sm">Upload Resume</button>
+                            <div style="display:flex;gap:0.5rem">
+                                <button type="submit" class="btn btn-primary btn-sm">Upload Resume</button>
+                                <a th:href="@{/student/download-resume}" class="btn btn-outline btn-sm">Download PDF Resume</a>
+                            </div>
                         </form>
                     </div>
                 </div>

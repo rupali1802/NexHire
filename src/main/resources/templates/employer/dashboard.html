@@ -11,13 +11,41 @@
         <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
 
         <div class="stats-grid">
-            <div class="stat-card indigo"><div class="stat-value" th:text="${totalJobs}">0</div><div class="stat-label">Posted Jobs</div></div>
-            <div class="stat-card blue"><div class="stat-value" th:text="${totalApplications}">0</div><div class="stat-label">Total Applications</div></div>
-            <div class="stat-card green"><div class="stat-value" th:text="${shortlistedCount}">0</div><div class="stat-label">Shortlisted</div></div>
-            <div class="stat-card orange"><div class="stat-value" th:text="${pendingCount}">0</div><div class="stat-label">Pending Review</div></div>
+            <div class="stat-card indigo">
+                <div class="stat-value" th:attr="data-count=${totalJobs}" th:text="${totalJobs}">0</div>
+                <div class="stat-label">Posted Jobs</div>
+            </div>
+            <div class="stat-card blue">
+                <div class="stat-value" th:attr="data-count=${totalApplications}" th:text="${totalApplications}">0</div>
+                <div class="stat-label">Total Applications</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-value" th:attr="data-count=${shortlistedCount}" th:text="${shortlistedCount}">0</div>
+                <div class="stat-label">Shortlisted Candidates</div>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-value" th:attr="data-count=${pendingCount}" th:text="${pendingCount}">0</div>
+                <div class="stat-label">Pending Review</div>
+            </div>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+            <div class="card">
+                <div class="card-header">Application Funnel Analysis</div>
+                <div class="card-body">
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">Track the candidate progression across your active job postings.</p>
+                    <canvas id="employerFunnelChart" height="250"></canvas>
+                    <script th:inline="javascript">
+                        window.employerStats = {
+                            views: /*[[${totalViews}]]*/ 0,
+                            applied: /*[[${pendingCount}]]*/ 0,
+                            review: /*[[${reviewCount}]]*/ 0,
+                            shortlisted: /*[[${shortlistedCount}]]*/ 0,
+                            rejected: /*[[${rejectedCount}]]*/ 0
+                        };
+                    </script>
+                </div>
+            </div>
             <div class="card">
                 <div class="card-header">Recent Job Postings
                     <a th:href="@{/employer/post-job}" class="btn btn-primary btn-sm">+ New Job</a></div>
@@ -49,5 +77,51 @@
     </main>
 </div>
 <script th:src="@{/js/app.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+        const textColor = theme === 'dark' ? '#94A3B8' : '#64748B';
+
+        const ctx = document.getElementById('employerFunnelChart').getContext('2d');
+        const stats = window.employerStats;
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Total Views', 'Applied', 'In Review', 'Shortlisted', 'Rejected'],
+                datasets: [{
+                    label: 'Candidates',
+                    data: [stats.views, stats.applied, stats.review, stats.shortlisted, stats.rejected],
+                    backgroundColor: [
+                        '#6366F1', // Views (Indigo)
+                        '#3B82F6', // Applied (Blue)
+                        '#F59E0B', // Review (Orange)
+                        '#10B981', // Shortlisted (Green)
+                        '#EF4444'  // Rejected (Red)
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y', // Makes it a horizontal bar chart (funnel-like)
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: textColor }
+                    },
+                    y: {
+                        grid: { color: theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' },
+                        ticks: { color: textColor }
+                    }
+                }
+            }
+        });
+    });
+</script>
 </body>
 </html>

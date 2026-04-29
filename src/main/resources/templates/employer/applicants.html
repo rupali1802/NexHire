@@ -7,11 +7,23 @@
     <aside th:replace="~{fragments/sidebar :: employer-sidebar}"></aside>
     <main class="main-content">
         <a th:href="@{/employer/my-jobs}" class="btn btn-secondary btn-sm mb-2">← Back to My Jobs</a>
-        <div class="page-header"><h1>Applicants for: <span th:text="${job.title}">Job</span></h1>
-            <p th:text="${applications.size() + ' applicant(s)'}">0 applicants</p></div>
+        <div class="page-header" style="display:flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <h1>Applicants for: <span th:text="${job.title}">Job</span></h1>
+                <p th:text="${applications.size() + ' applicant(s)'}">0 applicants</p>
+            </div>
+            <a th:href="@{/employer/export-applicants/{id}(id=${job.id})}" class="btn btn-outline btn-sm">
+                <svg style="width:16px;height:16px;margin-right:6px;vertical-align:middle" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Export CSV
+            </a>
+        </div>
         <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
 
-        <div th:if="${applications.isEmpty()}" class="empty-state"><h3>No applicants yet</h3><p>Candidates will appear here once they apply.</p></div>
+        <div th:if="${applications.isEmpty()}" class="empty-state">
+            <svg class="empty-illustration" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" /></svg>
+            <h3>No applicants yet</h3>
+            <p>Candidates will appear here once they apply.</p>
+        </div>
 
         <div th:if="${!applications.isEmpty()}" class="table-wrapper">
             <table>
@@ -27,16 +39,17 @@
                         </td>
                         <td>
                             <span class="badge"
-                                th:classappend="${app.status.name() == 'APPLIED'} ? 'badge-info' : (${app.status.name() == 'UNDER_REVIEW'} ? 'badge-warning' : (${app.status.name() == 'SHORTLISTED'} ? 'badge-success' : 'badge-danger'))"
+                                th:classappend="${app.status.name() == 'APPLIED'} ? 'badge-info' : (${app.status.name() == 'UNDER_REVIEW'} ? 'badge-warning' : (${app.status.name() == 'SHORTLISTED'} ? 'badge-success' : (${app.status.name() == 'WITHDRAWN'} ? 'badge-secondary' : 'badge-danger')))"
                                 th:text="${app.status.displayName}">Status</span>
                         </td>
-                        <td>
+                        <td style="display:flex;gap:0.4rem;align-items:center;">
                             <form th:action="@{/employer/update-status/{id}(id=${app.id})}" method="post" style="display:flex;gap:0.4rem;align-items:center">
                                 <select name="status" class="form-control" style="padding:0.35rem 0.5rem;font-size:0.8rem;width:auto">
                                     <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}" th:selected="${app.status == s}"></option>
                                 </select>
                                 <button type="submit" class="btn btn-primary btn-sm">Update</button>
                             </form>
+                            <button th:onclick="'openChat(\'' + ${app.user.email} + '\', \'' + ${app.user.fullName} + '\')'" class="btn btn-secondary btn-sm" style="padding: 0.4rem 0.6rem;">💬 Message</button>
                         </td>
                     </tr>
                 </tbody>
@@ -44,6 +57,30 @@
         </div>
     </main>
 </div>
+
+<!-- Chat Widget Modal -->
+<div id="chatModal" class="chat-modal">
+    <div class="chat-header">
+        <span id="chatRecipientName">Candidate Name</span>
+        <button class="chat-close" onclick="closeChat()">×</button>
+    </div>
+    <div id="chatMessages" class="chat-messages">
+        <!-- Messages populate here -->
+    </div>
+    <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="if(event.key === 'Enter') sendMessage()">
+        <button onclick="sendMessage()">➤</button>
+    </div>
+</div>
+
 <script th:src="@{/js/app.js}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+<script th:src="@{/js/chat.js}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        connectChat();
+    });
+</script>
 </body>
 </html>

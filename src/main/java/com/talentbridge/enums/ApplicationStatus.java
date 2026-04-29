@@ -4,7 +4,8 @@ public enum ApplicationStatus {
     APPLIED("Applied"),
     UNDER_REVIEW("Under Review"),
     SHORTLISTED("Shortlisted"),
-    REJECTED("Rejected");
+    REJECTED("Rejected"),
+    WITHDRAWN("Withdrawn");
 
     private final String displayName;
 

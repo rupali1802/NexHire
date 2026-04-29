@@ -10,9 +10,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 @Transactional
@@ -22,15 +22,18 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final NotificationService notificationService;
     private final ActivityLogService activityLogService;
+    private final ResumeParserService resumeParserService;
 
     public UserService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        NotificationService notificationService,
-                       ActivityLogService activityLogService) {
+                       ActivityLogService activityLogService,
+                       ResumeParserService resumeParserService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.notificationService = notificationService;
         this.activityLogService = activityLogService;
+        this.resumeParserService = resumeParserService;
     }
 
     public User registerUser(RegisterDTO dto) {
@@ -45,12 +48,16 @@ public class UserService {
         user.setPhone(dto.getPhone());
         user.setRole(dto.getRole());
         user.setCompany(dto.getCompany());
-        user.setEnabled(true);
+        
+        // Email Verification Logic (Auto-verified for demo)
+        user.setEnabled(true); 
+        user.setEmailVerified(true);
+        user.setVerificationToken(UUID.randomUUID().toString());
 
         User savedUser = userRepository.save(user);
 
         notificationService.createNotification(
-                "Welcome to TalentBridge!",
+                "Welcome to NexHire!",
                 "Your account has been created successfully. Start exploring opportunities!",
                 savedUser
         );
@@ -98,8 +105,17 @@ public class UserService {
             java.nio.file.Files.write(path, file.getBytes());
             
             user.setResumePath(fileName);
+
+            // Analysis Feature: Extract text for job recommendations
+            try {
+                String text = resumeParserService.extractText(file);
+                user.setResumeContent(text);
+            } catch (Exception e) {
+                System.err.println("Failed to parse resume: " + e.getMessage());
+            }
+
             userRepository.save(user);
-            activityLogService.log("RESUME_UPLOADED", "Resume uploaded: " + fileName, user);
+            activityLogService.log("RESUME_UPLOADED", "Resume uploaded & analyzed: " + fileName, user);
         } catch (java.io.IOException e) {
             throw new RuntimeException("Could not store file: " + e.getMessage());
         }
@@ -184,5 +200,29 @@ public class UserService {
 
     public List<User> searchUsers(String query) {
         return userRepository.findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(query, query);
+    }
+
+    public int calculateProfileCompletionScore(User user) {
+        int score = 0;
+        int totalFields = 7;
+
+        if (user.getFullName() != null && !user.getFullName().isBlank()) score++;
+        if (user.getEmail() != null && !user.getEmail().isBlank()) score++;
+        if (user.getPhone() != null && !user.getPhone().isBlank()) score++;
+        if (user.getSkills() != null && !user.getSkills().isBlank()) score++;
+        if (user.getExperience() != null && !user.getExperience().isBlank()) score++;
+        if (user.getEducation() != null && !user.getEducation().isBlank()) score++;
+        if (user.getResumePath() != null && !user.getResumePath().isBlank()) score++;
+
+        return (score * 100) / totalFields;
+    }
+
+    public void verifyEmail(String token) {
+        User user = userRepository.findByVerificationToken(token)
+                .orElseThrow(() -> new RuntimeException("Invalid or expired verification token"));
+        user.setEmailVerified(true);
+        user.setEnabled(true);
+        user.setVerificationToken(null);
+        userRepository.save(user);
     }
 }

@@ -11,51 +11,145 @@
             <p>Here's an overview of your job search activity</p>
         </div>
         <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        
+        <!-- Feature 1: Profile Completion Score -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="flex-between">
+                    <h3 class="text-sm fw-700">Profile Completion</h3>
+                    <span class="text-sm fw-700" th:text="${completionScore + '%'}">70%</span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" th:style="'width: ' + ${completionScore} + '%'"></div>
+                </div>
+                <p class="text-xs text-muted" th:if="${completionScore < 100}">Complete your profile to stand out to employers!</p>
+                <p class="text-xs" style="color: var(--success)" th:if="${completionScore == 100}">✨ Your profile is perfectly complete!</p>
+            </div>
+        </div>
 
         <div class="stats-grid">
             <div class="stat-card indigo">
-                <div class="stat-value" th:text="${totalApplications}">0</div>
+                <div class="stat-value" th:attr="data-count=${totalApplications}" th:text="${totalApplications}">0</div>
                 <div class="stat-label">Total Applications</div>
             </div>
             <div class="stat-card blue">
-                <div class="stat-value" th:text="${reviewCount}">0</div>
+                <div class="stat-value" th:attr="data-count=${reviewCount}" th:text="${reviewCount}">0</div>
                 <div class="stat-label">Under Review</div>
             </div>
             <div class="stat-card green">
-                <div class="stat-value" th:text="${shortlistedCount}">0</div>
+                <div class="stat-value" th:attr="data-count=${shortlistedCount}" th:text="${shortlistedCount}">0</div>
                 <div class="stat-label">Shortlisted</div>
             </div>
             <div class="stat-card orange">
-                <div class="stat-value" th:text="${savedJobsCount}">0</div>
+                <div class="stat-value" th:attr="data-count=${savedJobsCount}" th:text="${savedJobsCount}">0</div>
                 <div class="stat-label">Saved Jobs</div>
             </div>
         </div>
 
-        <div class="card mb-3">
-            <div class="card-header">Recent Applications</div>
-            <div class="card-body" th:if="${recentApplications.isEmpty()}">
-                <div class="empty-state"><h3>No applications yet</h3><p>Start browsing jobs and submit your first application!</p>
-                    <a th:href="@{/student/browse-jobs}" class="btn btn-primary mt-2">Browse Jobs</a></div>
+        <!-- Job Recommendations -->
+        <div class="card mb-3" th:if="${recommendedJobs != null and !recommendedJobs.isEmpty()}">
+            <div class="card-header flex-between">
+                <span>Jobs Recommended for You</span>
+                <a th:href="@{/student/browse-jobs}" class="text-xs text-primary">View all matches →</a>
             </div>
-            <div th:if="${!recentApplications.isEmpty()}" class="table-wrapper">
-                <table>
-                    <thead><tr><th>Job Title</th><th>Company</th><th>Applied On</th><th>Status</th></tr></thead>
-                    <tbody>
-                        <tr th:each="app : ${recentApplications}">
-                            <td><a th:href="@{/student/job/{id}(id=${app.job.id})}" th:text="${app.job.title}" class="fw-600">Title</a></td>
-                            <td th:text="${app.job.employer.company != null ? app.job.employer.company : app.job.employer.fullName}">Company</td>
-                            <td th:text="${#temporals.format(app.appliedAt,'MMM dd, yyyy')}">Date</td>
-                            <td>
-                                <span class="badge"
-                                      th:classappend="${app.status.name() == 'APPLIED'} ? 'badge-info' : (${app.status.name() == 'UNDER_REVIEW'} ? 'badge-warning' : (${app.status.name() == 'SHORTLISTED'} ? 'badge-success' : 'badge-danger'))"
-                                      th:text="${app.status.displayName}">Status</span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="card-body" style="padding: 1rem;">
+                <div class="recommendations-grid">
+                    <div th:each="rj : ${recommendedJobs}" class="recommendation-item">
+                        <div class="rec-card">
+                            <div class="flex-between">
+                                <h4 th:text="${rj.job.title}" class="fw-700" style="font-size: 0.95rem;">Job Title</h4>
+                                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px">
+                                    <span class="badge badge-urgent" style="font-size: 0.6rem; padding: 2px 4px" th:if="${rj.job.urgent}">URGENT</span>
+                                    <span class="badge" th:classappend="${rj.matchScore >= 80} ? 'badge-success' : (${rj.matchScore >= 50} ? 'badge-warning' : 'badge-secondary')" 
+                                          style="font-size: 0.65rem;" th:text="${rj.matchScore + '% Match'}">85% Match</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-muted mb-2" th:text="${rj.job.employer.company != null ? rj.job.employer.company : rj.job.employer.fullName}">Company</p>
+                            <div class="flex-between align-center">
+                                <div class="text-xs text-secondary">
+                                    <span th:text="${rj.job.location}">Location</span> • <span th:text="${rj.job.jobType.displayName}">Type</span>
+                                </div>
+                                <a th:href="@{/student/job/{id}(id=${rj.job.id})}" class="btn btn-primary btn-xs">View</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div th:if="${!recentApplications.isEmpty()}" class="card-footer text-right">
-                <a th:href="@{/student/my-applications}" class="btn btn-outline btn-sm">View All Applications →</a>
+        </div>
+
+        <div style="display:grid;grid-template-columns: 1.5fr 1fr;gap:1.5rem">
+            <div class="card mb-3">
+                <div class="card-header">Recent Applications</div>
+                <div class="card-body" th:if="${recentApplications.isEmpty()}">
+                    <div class="empty-state">
+                        <svg class="empty-illustration" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" /></svg>
+                        <h3>No applications yet</h3>
+                        <p>Start browsing jobs and submit your first application!</p>
+                        <a th:href="@{/student/browse-jobs}" class="btn btn-primary mt-2 btn-scale">Browse Jobs</a>
+                    </div>
+                </div>
+                <div th:if="${!recentApplications.isEmpty()}" class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Job Title</th><th>Company</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr th:each="app : ${recentApplications}">
+                                <td><a th:href="@{/student/job/{id}(id=${app.job.id})}" th:text="${app.job.title}" class="fw-600">Title</a></td>
+                                <td th:text="${app.job.employer.company != null ? app.job.employer.company : app.job.employer.fullName}">Company</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${app.status.name() == 'APPLIED'} ? 'badge-info' : (${app.status.name() == 'UNDER_REVIEW'} ? 'badge-warning' : (${app.status.name() == 'SHORTLISTED'} ? 'badge-success' : 'badge-danger'))"
+                                          th:text="${app.status.displayName}">Status</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${!recentApplications.isEmpty()}" class="card-footer text-right">
+                    <a th:href="@{/student/my-applications}" class="btn btn-outline btn-sm">View All →</a>
+                </div>
+            </div>
+
+            <div>
+                <!-- Upcoming Interviews -->
+                <div class="card mb-3">
+                    <div class="card-header">Upcoming Interviews</div>
+                    <div class="card-body">
+                        <div th:if="${upcomingInterviews == null or upcomingInterviews.isEmpty()}" class="text-center py-4 text-muted">
+                            <p style="font-size: 0.85rem">No interviews scheduled yet.</p>
+                        </div>
+                        <div th:if="${upcomingInterviews != null and !upcomingInterviews.isEmpty()}" style="display:flex;flex-direction:column;gap:0.75rem">
+                            <div th:each="i : ${upcomingInterviews}" class="card" style="background:var(--bg-input);border:none;padding:12px">
+                                <div class="flex-between">
+                                    <div class="fw-700 text-sm" th:text="${i.application.job.title}">Job</div>
+                                    <span class="badge badge-primary" style="font-size:0.7rem" th:text="${i.type}">Type</span>
+                                </div>
+                                <div class="text-xs text-secondary mt-1">
+                                    <span class="calendar-dot"></span>
+                                    <span th:text="${#temporals.format(i.scheduledAt,'MMM dd, HH:mm')}">Date</span>
+                                </div>
+                                <div th:if="${i.meetingLink}" class="mt-2">
+                                    <a th:href="${i.meetingLink}" target="_blank" class="btn btn-primary btn-sm btn-block">Join Meeting</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature 7: Recently Viewed Jobs -->
+                <div class="card" th:if="${recentlyViewedJobs != null}">
+                    <div class="card-header">Recently Viewed</div>
+                    <div class="card-body" style="padding: 12px">
+                        <div class="recently-viewed-list">
+                            <a th:each="rj : ${recentlyViewedJobs}" th:href="@{/student/job/{id}(id=${rj.id})}" class="recent-job-item" style="margin-bottom: 8px">
+                                <div class="recent-job-icon" th:text="${#strings.substring(rj.employer.company != null ? rj.employer.company : rj.employer.fullName, 0, 1)}">G</div>
+                                <div class="recent-job-info">
+                                    <h4 th:text="${rj.title}">Software Engineer</h4>
+                                    <p th:text="${rj.employer.company != null ? rj.employer.company : rj.employer.fullName}">Google</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </main>

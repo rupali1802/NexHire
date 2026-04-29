@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.hibernate.annotations.Formula;
 
 @Entity
 @Table(name = "jobs")
@@ -53,6 +54,13 @@ public class Job {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    private boolean urgent = false;
+
+    private int viewCount = 0;
+
+    @Formula("(SELECT COUNT(*) FROM applications a WHERE a.job_id = id)")
+    private Integer applicationCount;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "employer_id", nullable = false)
@@ -128,4 +136,12 @@ public class Job {
         }
         return "Not specified";
     }
+
+    public boolean isUrgent() { return urgent; }
+    public void setUrgent(boolean urgent) { this.urgent = urgent; }
+
+    public int getViewCount() { return viewCount; }
+    public void setViewCount(int viewCount) { this.viewCount = viewCount; }
+
+    public Integer getApplicationCount() { return applicationCount != null ? applicationCount : 0; }
 }

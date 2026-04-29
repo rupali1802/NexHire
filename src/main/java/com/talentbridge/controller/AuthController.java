@@ -1,6 +1,7 @@
 package com.talentbridge.controller;
 
 import com.talentbridge.dto.RegisterDTO;
+import com.talentbridge.entity.User;
 import com.talentbridge.enums.Role;
 import com.talentbridge.service.UserService;
 import jakarta.validation.Valid;
@@ -57,8 +58,9 @@ public class AuthController {
         }
 
         try {
-            userService.registerUser(registerDTO);
-            redirectAttributes.addFlashAttribute("successMessage", "Registration successful! Please login.");
+            User saved = userService.registerUser(registerDTO);
+            redirectAttributes.addFlashAttribute("successMessage", 
+                "Registration successful! For demo purposes, use this verification token: " + saved.getVerificationToken());
             return "redirect:/auth/login";
         } catch (RuntimeException e) {
             model.addAttribute("errorMessage", e.getMessage());
@@ -114,5 +116,16 @@ public class AuthController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/auth/reset-password";
         }
+    }
+
+    @GetMapping("/verify-email")
+    public String verifyEmail(@RequestParam("token") String token, RedirectAttributes redirectAttributes) {
+        try {
+            userService.verifyEmail(token);
+            redirectAttributes.addFlashAttribute("successMessage", "Email verified successfully! You can now login.");
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/auth/login";
     }
 }

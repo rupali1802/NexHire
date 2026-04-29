@@ -8,6 +8,8 @@ import com.talentbridge.repository.JobRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 @Service
@@ -53,6 +55,7 @@ public class JobService {
         job.setExperienceLevel(dto.getExperienceLevel());
         job.setJobType(dto.getJobType());
         job.setApplicationDeadline(dto.getApplicationDeadline());
+        job.setUrgent(dto.isUrgent());
         job.setEmployer(employer);
         job.setActive(true);
 
@@ -80,6 +83,7 @@ public class JobService {
         job.setExperienceLevel(dto.getExperienceLevel());
         job.setJobType(dto.getJobType());
         job.setApplicationDeadline(dto.getApplicationDeadline());
+        job.setUrgent(dto.isUrgent());
 
         activityLogService.log("JOB_UPDATED",
                 "Job updated: " + dto.getTitle(), employer);
@@ -109,17 +113,17 @@ public class JobService {
                 .orElseThrow(() -> new RuntimeException("Job not found"));
     }
 
-    public List<Job> findActiveJobs() {
-        return jobRepository.findByActiveTrueOrderByPostedAtDesc();
+    public Page<Job> findActiveJobs(Pageable pageable) {
+        return jobRepository.findByActiveTrueOrderByPostedAtDesc(pageable);
     }
 
     public List<Job> findEmployerJobs(User employer) {
         return jobRepository.findByEmployerOrderByPostedAtDesc(employer);
     }
 
-    public List<Job> searchJobs(String keyword, String location, JobType jobType,
-                                String experienceLevel, Double salaryMin, Double salaryMax) {
-        return jobRepository.searchJobs(keyword, location, jobType, experienceLevel, salaryMin, salaryMax);
+    public Page<Job> searchJobs(String keyword, String location, JobType jobType,
+                                String experienceLevel, Double salaryMin, Double salaryMax, Pageable pageable) {
+        return jobRepository.searchJobs(keyword, location, jobType, experienceLevel, salaryMin, salaryMax, pageable);
     }
 
     public long countActiveJobs() {
@@ -136,6 +140,14 @@ public class JobService {
 
     public List<Job> findAllJobs() {
         return jobRepository.findAll();
+    }
+
+    public List<Object[]> findTopEmployers(Pageable pageable) {
+        return jobRepository.findTopEmployers(pageable);
+    }
+
+    public long countByCategory(String category) {
+        return jobRepository.countByCategory(category);
     }
 
     public void toggleJobStatus(Long jobId) {
@@ -156,6 +168,93 @@ public class JobService {
         dto.setExperienceLevel(job.getExperienceLevel());
         dto.setJobType(job.getJobType());
         dto.setApplicationDeadline(job.getApplicationDeadline());
+        dto.setUrgent(job.isUrgent());
         return dto;
+    }
+
+    public void incrementViewCount(Long jobId) {
+        Job job = findById(jobId);
+        job.setViewCount(job.getViewCount() + 1);
+        jobRepository.save(job);
+    }
+
+    public List<Job> getJobsByIds(List<Long> ids) {
+        return jobRepository.findAllById(ids);
+    }
+
+    public void save(Job job) {
+        jobRepository.save(job);
+    }
+
+    public int calculateMatchScore(User student, Job job) {
+        if (student == null) return 0;
+        
+        String comparisonText = "";
+        if (student.getResumeContent() != null && !student.getResumeContent().isBlank()) {
+            comparisonText = student.getResumeContent();
+        } else if (student.getSkills() != null && !student.getSkills().isBlank()) {
+            comparisonText = student.getSkills();
+        }
+        
+        if (comparisonText.trim().isEmpty()) return 0;
+        
+        String comparisonLower = comparisonText.toLowerCase();
+        String[] jobSkills = job.getSkillsRequired().toLowerCase().split("[,\\s]+");
+        
+        long matches = java.util.Arrays.stream(jobSkills)
+                .map(String::trim)
+                .filter(js -> !js.isEmpty())
+                .filter(js -> comparisonLower.contains(js))
+                .count();
+                
+        int score = (jobSkills.length > 0) ? (int) ((matches * 100.0) / jobSkills.length) : 0;
+        
+        // Bonus for job title overlap
+        String jobTitleLower = job.getTitle().toLowerCase();
+        for (String word : jobTitleLower.split("\\s+")) {
+            if (word.length() > 3 && comparisonLower.contains(word)) {
+                score += 25;
+                break;
+            }
+        }
+        
+        return Math.min(100, score);
+    }
+
+    public List<Job> getRecommendedJobs(User student, int limit) {
+        String searchKeyword = "";
+        
+        // Priority 1: Use explicit skills from profile
+        if (student.getSkills() != null && !student.getSkills().isBlank()) {
+            String[] skills = student.getSkills().split("[,\\s]+");
+            if (skills.length > 0) searchKeyword = skills[0].trim();
+        }
+        
+        // Priority 2: If no profile skills, scan resume for technical keywords
+        if (searchKeyword.isBlank() || searchKeyword.length() < 2) {
+            if (student.getResumeContent() != null && !student.getResumeContent().isBlank()) {
+                String content = student.getResumeContent().toLowerCase();
+                String[] techKeywords = {"java", "python", "javascript", "react", "node", "sql", "spring", "aws", "docker", "flutter", "c++", "php", "angular", "vue", "ruby", "data", "analyst", "designer"};
+                
+                for (String kw : techKeywords) {
+                    if (content.contains(kw)) {
+                        searchKeyword = kw;
+                        break;
+                    }
+                }
+            }
+        }
+        
+        // Priority 3: Fallback to latest jobs if no keyword found or no matches returned
+        List<Job> recommendations = List.of();
+        if (!searchKeyword.isBlank()) {
+            recommendations = jobRepository.findRecommendedJobs(searchKeyword, org.springframework.data.domain.PageRequest.of(0, limit));
+        }
+        
+        if (recommendations.isEmpty()) {
+            return jobRepository.findByActiveTrueOrderByPostedAtDesc(org.springframework.data.domain.PageRequest.of(0, limit)).getContent();
+        }
+        
+        return recommendations;
     }
 }

@@ -5,7 +5,7 @@
 <div class="auth-wrapper">
     <div class="auth-card" style="max-width:520px">
         <h2>Create Account</h2>
-        <p class="subtitle">Join TalentBridge and start your journey</p>
+        <p class="subtitle">Join NexHire and start your journey</p>
         <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
         <form th:action="@{/auth/register}" th:object="${registerDTO}" method="post">
             <div class="form-group">

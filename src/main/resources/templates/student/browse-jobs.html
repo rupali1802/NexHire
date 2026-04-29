@@ -82,21 +82,27 @@
 
             <!-- Job Listings -->
             <div class="browse-content">
-                <div th:if="${jobs.isEmpty()}" class="empty-state card py-5">
-                    <div style="font-size:3rem;margin-bottom:1rem">🔍</div>
+                <div th:if="${jobsWithScore == null or jobsWithScore.isEmpty()}" class="empty-state card py-5">
+                    <svg class="empty-illustration" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
                     <h3>No matching jobs found</h3>
                     <p>Try adjusting your filters or search terms to find what you're looking for.</p>
                 </div>
 
-                <div th:if="${!jobs.isEmpty()}" class="jobs-grid">
-                    <div th:each="job : ${jobs}" class="job-card interactive">
+                <div th:if="${jobsWithScore != null and !jobsWithScore.isEmpty()}" class="jobs-grid">
+                    <div th:each="item : ${jobsWithScore}" class="job-card interactive" th:with="job=${item.job}, matchScore=${item.matchScore}">
                         <div class="job-card-header">
                             <div class="company-logo-placeholder" th:text="${#strings.substring(job.employer.company != null ? job.employer.company : job.employer.fullName, 0, 1)}">G</div>
                             <div class="header-info">
                                 <h3 class="job-title" th:text="${job.title}">Software Engineer</h3>
                                 <div class="company-name" th:text="${job.employer.company != null ? job.employer.company : job.employer.fullName}">Google</div>
                             </div>
-                            <div class="job-type-badge" th:text="${job.jobType.displayName}">Full-time</div>
+                            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+                                <div class="job-type-badge" th:text="${job.jobType.displayName}">Full-time</div>
+                                <span th:if="${job.urgent}" class="badge badge-danger badge-urgent">🔥 Hiring Now</span>
+                                <div class="match-badge" th:classappend="${matchScore > 80 ? 'match-high' : (matchScore > 50 ? 'match-mid' : 'match-low')}">
+                                    <span>🎯 [[${matchScore}]]% Match</span>
+                                </div>
+                            </div>
                         </div>
                         
                         <div class="job-details-brief">
@@ -112,6 +118,9 @@
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                                 <span th:text="${job.experienceLevel}">Fresher</span>
                             </div>
+                            <div class="detail-item">
+                                <span class="text-xs fw-600" style="color: var(--primary)">👥 [[${job.applicationCount}]] applicants</span>
+                            </div>
                         </div>
 
                         <div class="skills-preview">
@@ -119,10 +128,36 @@
                         </div>
 
                         <div class="job-card-footer">
-                            <span class="posted-date">Posted <span th:text="${#temporals.format(job.postedAt,'MMM dd')}">Date</span></span>
+                            <div style="display:flex;flex-direction:column;gap:0.25rem">
+                                <span class="posted-date">Posted <span th:text="${#temporals.format(job.postedAt,'MMM dd')}">Date</span> • <span class="view-count-badge">👁 [[${job.viewCount}]] views</span></span>
+                                <span th:if="${job.applicationDeadline != null}" class="deadline-indicator"
+                                      th:with="daysLeft=${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), job.applicationDeadline)}">
+                                    <span th:class="${daysLeft > 7 ? 'deadline-green' : (daysLeft > 0 ? 'deadline-amber' : 'deadline-red')}">
+                                        <th:block th:if="${daysLeft > 0}">[[${daysLeft}]] days left</th:block>
+                                        <th:block th:if="${daysLeft == 0}">Closes today!</th:block>
+                                        <th:block th:if="${daysLeft < 0}">Closed</th:block>
+                                    </span>
+                                </span>
+                            </div>
                             <a th:href="@{/student/job/{id}(id=${job.id})}" class="btn btn-primary">View Details</a>
                         </div>
                     </div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" th:if="${jobPage != null and jobPage.totalPages > 1}">
+                    <a th:if="${jobPage.hasPrevious()}" 
+                       th:href="@{/student/browse-jobs(page=${jobPage.number - 1}, keyword=${keyword}, location=${location}, jobType=${jobType}, experienceLevel=${experienceLevel}, salaryMin=${salaryMin}, salaryMax=${salaryMax})}" 
+                       class="page-link">&laquo; Prev</a>
+                    
+                    <span th:each="i : ${#numbers.sequence(0, jobPage.totalPages - 1)}">
+                        <a th:href="@{/student/browse-jobs(page=${i}, keyword=${keyword}, location=${location}, jobType=${jobType}, experienceLevel=${experienceLevel}, salaryMin=${salaryMin}, salaryMax=${salaryMax})}" 
+                           class="page-link" th:classappend="${i == jobPage.number} ? 'active' : ''" th:text="${i + 1}">1</a>
+                    </span>
+                    
+                    <a th:if="${jobPage.hasNext()}" 
+                       th:href="@{/student/browse-jobs(page=${jobPage.number + 1}, keyword=${keyword}, location=${location}, jobType=${jobType}, experienceLevel=${experienceLevel}, salaryMin=${salaryMin}, salaryMax=${salaryMax})}" 
+                       class="page-link">Next &raquo;</a>
                 </div>
             </div>
         </div>

@@ -16,10 +16,13 @@
                 <div class="flex-between">
                     <div>
                         <h3 style="font-size:1.1rem;font-weight:700"><a th:href="@{/student/job/{id}(id=${app.job.id})}" th:text="${app.job.title}">Title</a></h3>
-                        <p class="text-sm text-muted" th:text="${app.job.employer.company != null ? app.job.employer.company : app.job.employer.fullName}">Company</p>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <p class="text-sm text-muted" th:text="${app.job.employer.company != null ? app.job.employer.company : app.job.employer.fullName}">Company</p>
+                            <button th:if="${app.status.name() == 'SHORTLISTED'}" th:onclick="'openChat(\'' + ${app.job.employer.email} + '\', \'' + ${app.job.employer.fullName} + '\')'" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.5rem; font-size:0.75rem;">💬 Chat</button>
+                        </div>
                     </div>
                     <span class="badge"
-                          th:classappend="${app.status.name() == 'APPLIED'} ? 'badge-info' : (${app.status.name() == 'UNDER_REVIEW'} ? 'badge-warning' : (${app.status.name() == 'SHORTLISTED'} ? 'badge-success' : 'badge-danger'))"
+                          th:classappend="${app.status.name() == 'APPLIED'} ? 'badge-info' : (${app.status.name() == 'UNDER_REVIEW'} ? 'badge-warning' : (${app.status.name() == 'SHORTLISTED'} ? 'badge-success' : (${app.status.name() == 'WITHDRAWN'} ? 'badge-secondary' : 'badge-danger')))"
                           th:text="${app.status.displayName}">Status</span>
                 </div>
                 <div class="timeline mt-2">
@@ -47,11 +50,45 @@
                         <div class="timeline-marker">3</div>
                         <div class="timeline-content"><h4>Decision</h4><p>Awaiting employer decision</p></div>
                     </div>
+                    <div th:if="${app.status.name() == 'WITHDRAWN'}" class="timeline-item rejected">
+                        <div class="timeline-marker">✕</div>
+                        <div class="timeline-content"><h4>Withdrawn</h4><p>You withdrew this application</p></div>
+                    </div>
+                </div>
+                <div th:if="${app.status.name() == 'APPLIED'}" class="flex-between mt-2 pt-1" style="border-top:1px solid var(--border)">
+                    <p class="text-xs text-muted">You can withdraw this application if you no longer wish to be considered.</p>
+                    <form th:action="@{/student/withdraw/{id}(id=${app.id})}" method="post" onsubmit="return confirm('Are you sure you want to withdraw this application? This action cannot be undone.')">
+                        <button type="submit" class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger)">Withdraw Application</button>
+                    </form>
                 </div>
             </div>
         </div>
     </main>
 </div>
+
+<!-- Chat Widget Modal -->
+<div id="chatModal" class="chat-modal">
+    <div class="chat-header">
+        <span id="chatRecipientName">Employer Name</span>
+        <button class="chat-close" onclick="closeChat()">×</button>
+    </div>
+    <div id="chatMessages" class="chat-messages">
+        <!-- Messages populate here -->
+    </div>
+    <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="if(event.key === 'Enter') sendMessage()">
+        <button onclick="sendMessage()">➤</button>
+    </div>
+</div>
+
 <script th:src="@{/js/app.js}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+<script th:src="@{/js/chat.js}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        connectChat();
+    });
+</script>
 </body>
 </html>

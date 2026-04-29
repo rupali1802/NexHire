@@ -54,6 +54,9 @@ public class User {
     @Column(length = 500)
     private String resumePath;
 
+    @Column(columnDefinition = "TEXT")
+    private String resumeContent;
+
     @Column(length = 100)
     private String resetToken;
 
@@ -62,6 +65,12 @@ public class User {
 
     @Column(nullable = false)
     private boolean enabled = true;
+
+    @Column(nullable = false)
+    private boolean emailVerified = false;
+
+    @Column(length = 100)
+    private String verificationToken;
 
     @OneToMany(mappedBy = "employer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Job> jobs = new ArrayList<>();
@@ -127,6 +136,9 @@ public class User {
     public String getResumePath() { return resumePath; }
     public void setResumePath(String resumePath) { this.resumePath = resumePath; }
 
+    public String getResumeContent() { return resumeContent; }
+    public void setResumeContent(String resumeContent) { this.resumeContent = resumeContent; }
+
     public String getResetToken() { return resetToken; }
     public void setResetToken(String resetToken) { this.resetToken = resetToken; }
 
@@ -150,4 +162,10 @@ public class User {
 
     public List<ActivityLog> getActivityLogs() { return activityLogs; }
     public void setActivityLogs(List<ActivityLog> activityLogs) { this.activityLogs = activityLogs; }
+
+    public boolean isEmailVerified() { return emailVerified; }
+    public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
+
+    public String getVerificationToken() { return verificationToken; }
+    public void setVerificationToken(String verificationToken) { this.verificationToken = verificationToken; }
 }
