@@ -1,75 +1,101 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/header :: head('Applicants')}"></head>
-<body>
+<body style="background: var(--bg-secondary);">
 <nav th:replace="~{fragments/header :: navbar}"></nav>
-<div class="app-layout">
-    <aside th:replace="~{fragments/sidebar :: employer-sidebar}"></aside>
-    <main class="main-content">
-        <a th:href="@{/employer/my-jobs}" class="btn btn-secondary btn-sm mb-2">← Back to My Jobs</a>
-        <div class="page-header" style="display:flex; justify-content: space-between; align-items: flex-start;">
-            <div>
-                <h1>Applicants for: <span th:text="${job.title}">Job</span></h1>
-                <p th:text="${applications.size() + ' applicant(s)'}">0 applicants</p>
-            </div>
-            <a th:href="@{/employer/export-applicants/{id}(id=${job.id})}" class="btn btn-outline btn-sm">
-                <svg style="width:16px;height:16px;margin-right:6px;vertical-align:middle" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+
+<div class="container section" style="padding-top: 2rem;">
+    <div class="fade-up" style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem;">
+        <div>
+            <a th:href="@{/employer/my-jobs}" class="btn btn-outline" style="margin-bottom: 1rem; padding: 0.5rem 1rem; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.5rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                Back to Listings
+            </a>
+            <h1 style="font-size: 2.25rem; margin-bottom: 0.5rem;">Candidates for <span class="highlight" th:text="${job.title}">Job</span></h1>
+            <p style="color: var(--text-secondary);" th:text="${applications.size() + ' total applicants have applied for this role.'}">0 applicants</p>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+            <a th:href="@{/employer/hiring-report/{id}(id=${job.id})}" class="btn btn-primary" style="padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a4 4 0 00-4-4H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                Hiring Report (PDF)
+            </a>
+            <a th:href="@{/employer/export-applicants/{id}(id=${job.id})}" class="btn btn-outline" style="padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                 Export CSV
             </a>
         </div>
-        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    </div>
 
-        <div th:if="${applications.isEmpty()}" class="empty-state">
-            <svg class="empty-illustration" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" /></svg>
-            <h3>No applicants yet</h3>
-            <p>Candidates will appear here once they apply.</p>
-        </div>
+    <div th:if="${applications.isEmpty()}" class="card fade-up" style="text-align: center; padding: 5rem 2rem;">
+        <div style="font-size: 4rem; margin-bottom: 1.5rem;">👥</div>
+        <h3>No applicants yet</h3>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Candidates will appear here once they submit their interest.</p>
+    </div>
 
-        <div th:if="${!applications.isEmpty()}" class="table-wrapper">
-            <table>
-                <thead><tr><th>Candidate</th><th>Email</th><th>Applied On</th><th>Resume</th><th>Status</th><th>Action</th></tr></thead>
-                <tbody>
-                    <tr th:each="app : ${applications}">
-                        <td class="fw-600" th:text="${app.user.fullName}">Name</td>
-                        <td class="text-sm" th:text="${app.user.email}">email</td>
-                        <td class="text-sm" th:text="${#temporals.format(app.appliedAt,'MMM dd, yyyy')}">Date</td>
-                        <td>
-                            <a th:if="${app.user.resumePath != null}" th:href="@{/uploads/{file}(file=${app.user.resumePath})}" target="_blank" class="btn btn-sm btn-outline">View Resume</a>
-                            <span th:if="${app.user.resumePath == null}" class="text-sm text-muted">No resume</span>
-                        </td>
-                        <td>
-                            <span class="badge"
-                                th:classappend="${app.status.name() == 'APPLIED'} ? 'badge-info' : (${app.status.name() == 'UNDER_REVIEW'} ? 'badge-warning' : (${app.status.name() == 'SHORTLISTED'} ? 'badge-success' : (${app.status.name() == 'WITHDRAWN'} ? 'badge-secondary' : 'badge-danger')))"
-                                th:text="${app.status.displayName}">Status</span>
-                        </td>
-                        <td style="display:flex;gap:0.4rem;align-items:center;">
-                            <form th:action="@{/employer/update-status/{id}(id=${app.id})}" method="post" style="display:flex;gap:0.4rem;align-items:center">
-                                <select name="status" class="form-control" style="padding:0.35rem 0.5rem;font-size:0.8rem;width:auto">
-                                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}" th:selected="${app.status == s}"></option>
-                                </select>
-                                <button type="submit" class="btn btn-primary btn-sm">Update</button>
-                            </form>
-                            <button th:onclick="'openChat(\'' + ${app.user.email} + '\', \'' + ${app.user.fullName} + '\')'" class="btn btn-secondary btn-sm" style="padding: 0.4rem 0.6rem;">💬 Message</button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+    <div th:if="${!applications.isEmpty()}" style="display: grid; gap: 1.5rem;">
+        <div th:each="app : ${applications}" class="card fade-up" style="padding: 1.5rem; display: grid; grid-template-columns: auto 1fr auto; gap: 2rem; align-items: center;">
+            <div style="width: 60px; height: 60px; border-radius: 15px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.5rem;" th:text="">U</div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; flex: 1;">
+                <div>
+                    <h3 th:text="${app.user.fullName}" style="font-size: 1.1rem; margin-bottom: 0.25rem;">Candidate Name</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);" th:text="${app.user.email}">email@example.com</p>
+                </div>
+                <div>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 0.5rem;">Applied On</p>
+                    <p style="font-weight: 600;" th:text="${#temporals.format(app.appliedAt,'MMM dd, yyyy')}">Date</p>
+                </div>
+                <div>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 0.5rem;">Documents</p>
+                    <a th:if="${app.user.resumePath != null}" th:href="@{/uploads/{file}(file=${app.user.resumePath})}" target="_blank" style="color: var(--accent); font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        Resume.pdf
+                    </a>
+                    <a th:if="${app.user.linkedinUrl != null and !app.user.linkedinUrl.isEmpty()}" th:href="${app.user.linkedinUrl}" target="_blank" style="color: #0077b5; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                        LinkedIn Profile
+                    </a>
+                    <a th:if="${app.attachmentPath != null}" th:href="@{/uploads/attachments/{file}(file=${app.attachmentPath})}" target="_blank" style="color: var(--accent); font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.828a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                        Additional Attachment
+                    </a>
+                    <span th:unless="${app.user.resumePath != null or (app.user.linkedinUrl != null and !app.user.linkedinUrl.isEmpty()) or app.attachmentPath != null}" style="color: var(--text-muted); font-size: 0.9rem;">No Documents</span>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 1rem; min-width: 250px;">
+                <form th:action="@{/employer/update-status/{id}(id=${app.id})}" method="post" style="display: flex; gap: 0.5rem;">
+                    <select name="status" style="padding: 0.5rem; flex: 1; border-radius: 10px; font-size: 0.85rem;">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}" th:selected="${app.status == s}"></option>
+                    </select>
+                    <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.8rem;">Update</button>
+                </form>
+                <button th:onclick="'openChat(\'' + ${app.user.email} + '\', \'' + ${app.user.fullName} + '\')'" class="btn btn-outline" style="width: 100%; padding: 0.5rem; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                    Send Message
+                </button>
+            </div>
         </div>
-    </main>
+    </div>
 </div>
 
-<!-- Chat Widget Modal -->
-<div id="chatModal" class="chat-modal">
-    <div class="chat-header">
-        <span id="chatRecipientName">Candidate Name</span>
-        <button class="chat-close" onclick="closeChat()">×</button>
-    </div>
-    <div id="chatMessages" class="chat-messages">
-        <!-- Messages populate here -->
-    </div>
-    <div class="chat-input-area">
-        <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="if(event.key === 'Enter') sendMessage()">
-        <button onclick="sendMessage()">➤</button>
+<!-- Chat Modal Redesigned -->
+<div id="chatModal" class="chat-modal" style="display: none;">
+    <div class="chat-content card" style="width: 400px; height: 500px; padding: 0; overflow: hidden; position: fixed; bottom: 2rem; right: 2rem; z-index: 1000; box-shadow: 0 20px 40px rgba(0,0,0,0.4);">
+        <div style="padding: 1.25rem; background: var(--accent); color: #fff; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem;" id="chatRecipientInit">C</div>
+                <span id="chatRecipientName" style="font-weight: 700;">Candidate Name</span>
+            </div>
+            <button onclick="closeChat()" style="background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">×</button>
+        </div>
+        <div id="chatMessages" style="flex: 1; padding: 1.5rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; background: var(--bg-secondary);">
+            <!-- Messages pop here -->
+        </div>
+        <div style="padding: 1rem; background: var(--surface); border-top: 1px solid var(--border); display: flex; gap: 0.75rem;">
+            <input type="text" id="chatInput" placeholder="Type a message..." style="flex: 1; padding: 0.75rem; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-secondary);" onkeypress="if(event.key === 'Enter') sendMessage()">
+            <button onclick="sendMessage()" class="btn btn-primary" style="padding: 0.5rem 1rem;">Send</button>
+        </div>
     </div>
 </div>
 
@@ -81,6 +107,41 @@
     document.addEventListener('DOMContentLoaded', function() {
         connectChat();
     });
+    
+    const originalOpenChat = window.openChat;
+    window.openChat = function(email, name) {
+        document.getElementById('chatModal').style.display = 'block';
+        document.getElementById('chatRecipientName').innerText = name;
+        document.getElementById('chatRecipientInit').innerText = name.charAt(0);
+        originalOpenChat(email, name);
+    };
+    
+    window.closeChat = function() {
+        document.getElementById('chatModal').style.display = 'none';
+    };
 </script>
+
+<style>
+    #chatMessages div {
+        max-width: 80%;
+        padding: 0.75rem 1rem;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+    .message-sent {
+        align-self: flex-end;
+        background: var(--accent);
+        color: #fff;
+        border-bottom-right-radius: 2px !important;
+    }
+    .message-received {
+        align-self: flex-start;
+        background: var(--surface);
+        color: var(--text-primary);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 2px !important;
+    }
+</style>
 </body>
 </html>

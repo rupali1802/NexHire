@@ -3,6 +3,8 @@ package com.talentbridge.service;
 import com.lowagie.text.*;
 import com.lowagie.text.Font;
 import com.lowagie.text.pdf.PdfWriter;
+import com.talentbridge.entity.Application;
+import com.talentbridge.entity.Job;
 import com.talentbridge.entity.User;
 import org.springframework.stereotype.Service;
 
@@ -63,6 +65,58 @@ public class PdfService {
             footer.setAlignment(Element.ALIGN_CENTER);
             document.add(footer);
 
+            document.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        
+        return out.toByteArray();
+    }
+
+    public byte[] generateHiringReport(Job job, java.util.List<Application> applications) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        Document document = new Document(PageSize.A4);
+        
+        try {
+            PdfWriter.getInstance(document, out);
+            document.open();
+
+            Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, new Color(79, 70, 229));
+            Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, Color.BLACK);
+            Font normalFont = FontFactory.getFont(FontFactory.HELVETICA, 10, Color.BLACK);
+            Font thFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, Color.WHITE);
+
+            Paragraph header = new Paragraph("Hiring Report: " + job.getTitle(), headerFont);
+            header.setAlignment(Element.ALIGN_CENTER);
+            header.setSpacingAfter(20);
+            document.add(header);
+
+            Paragraph details = new Paragraph();
+            details.add(new Phrase("Company: " + (job.getEmployer().getCompany() != null ? job.getEmployer().getCompany() : job.getEmployer().getFullName()) + "\n", titleFont));
+            details.add(new Phrase("Total Applicants: " + applications.size() + "\n", normalFont));
+            details.add(new Phrase("Report Generated: " + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm")) + "\n\n", normalFont));
+            document.add(details);
+
+            com.lowagie.text.pdf.PdfPTable table = new com.lowagie.text.pdf.PdfPTable(4);
+            table.setWidthPercentage(100);
+            table.setSpacingBefore(10f);
+            
+            String[] headers = {"Applicant Name", "Email", "Status", "Applied Date"};
+            for (String h : headers) {
+                com.lowagie.text.pdf.PdfPCell cell = new com.lowagie.text.pdf.PdfPCell(new Phrase(h, thFont));
+                cell.setBackgroundColor(new Color(79, 70, 229));
+                cell.setPadding(5);
+                table.addCell(cell);
+            }
+
+            for (Application app : applications) {
+                table.addCell(new Phrase(app.getUser().getFullName(), normalFont));
+                table.addCell(new Phrase(app.getUser().getEmail(), normalFont));
+                table.addCell(new Phrase(app.getStatus().getDisplayName(), normalFont));
+                table.addCell(new Phrase(app.getAppliedAt().format(java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy")), normalFont));
+            }
+
+            document.add(table);
             document.close();
         } catch (Exception e) {
             e.printStackTrace();

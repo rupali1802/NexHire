@@ -20,11 +20,11 @@ public interface JobRepository extends JpaRepository<Job, Long> {
     Page<Job> findByActiveTrueOrderByPostedAtDesc(Pageable pageable);
 
     @Query("SELECT j FROM Job j WHERE j.active = true " +
-           "AND (:keyword IS NULL OR LOWER(j.title) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-           "OR LOWER(j.description) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-           "AND (:location IS NULL OR LOWER(j.location) LIKE LOWER(CONCAT('%', :location, '%'))) " +
-           "AND (:jobType IS NULL OR j.jobType = :jobType) " +
-           "AND (:experienceLevel IS NULL OR j.experienceLevel = :experienceLevel) " +
+           "AND (:keyword IS NULL OR :keyword = '' OR LOWER(j.title) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+           "OR LOWER(j.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(j.skillsRequired) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+           "AND (:location IS NULL OR :location = '' OR LOWER(j.location) LIKE LOWER(CONCAT('%', :location, '%'))) " +
+           "AND (:jobType IS NULL OR j.jobType = :jobType OR (:jobType = com.talentbridge.enums.JobType.REMOTE AND LOWER(j.location) = 'remote')) " +
+           "AND (:experienceLevel IS NULL OR :experienceLevel = '' OR j.experienceLevel = :experienceLevel) " +
            "AND (:salaryMin IS NULL OR j.salaryMax >= :salaryMin) " +
            "AND (:salaryMax IS NULL OR j.salaryMin <= :salaryMax) " +
            "ORDER BY j.postedAt DESC")

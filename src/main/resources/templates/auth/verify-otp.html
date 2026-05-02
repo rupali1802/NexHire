@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Verify OTP')}"></head>
+<body style="background: var(--bg-secondary); min-height: 100vh; display: flex; flex-direction: column;">
+    <nav th:replace="~{fragments/header :: navbar}"></nav>
+
+    <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem;">
+        <div class="card fade-up" style="width: 100%; max-width: 400px; padding: 2.5rem; text-align: center;">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(79, 70, 229, 0.1); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.5rem;">🔒</div>
+            <h2 style="font-size: 1.75rem; margin-bottom: 0.5rem;">Two-Factor Authentication</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">We've sent a 6-digit verification code to <strong th:text="${email}">email@example.com</strong></p>
+
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}" style="margin-bottom: 1.5rem;"></div>
+
+            <form th:action="@{/auth/verify-otp}" method="post">
+                <div class="form-group" style="margin-bottom: 2rem;">
+                    <input type="text" name="otp" maxlength="6" pattern="\d{6}" placeholder="000000" required
+                           style="width: 100%; padding: 1rem; font-size: 2rem; letter-spacing: 0.5rem; text-align: center; border-radius: 12px; border: 2px solid var(--border); background: var(--bg-secondary); font-weight: 700;">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-weight: 700;">Verify & Login</button>
+            </form>
+
+            <div style="margin-top: 2rem; font-size: 0.9rem; color: var(--text-muted);">
+                Didn't receive the code? 
+                <a th:href="@{/auth/verify-otp}" style="color: var(--accent); font-weight: 600; text-decoration: none;">Resend OTP</a>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

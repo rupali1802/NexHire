@@ -102,6 +102,7 @@ public class StudentController {
         profileDTO.setEducation(user.getEducation());
         profileDTO.setSkills(user.getSkills());
         profileDTO.setExperience(user.getExperience());
+        profileDTO.setLinkedinUrl(user.getLinkedinUrl());
         
         model.addAttribute("user", user);
         model.addAttribute("profileDTO", profileDTO);
@@ -212,7 +213,9 @@ public class StudentController {
     }
 
     @PostMapping("/apply/{id}")
-    public String applyForJob(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails, RedirectAttributes ra) {
+    public String applyForJob(@PathVariable Long id, 
+                              @RequestParam(value = "attachment", required = false) MultipartFile attachment,
+                              @AuthenticationPrincipal UserDetails userDetails, RedirectAttributes ra) {
         User user = userService.findByEmail(userDetails.getUsername());
         Job job = jobService.findById(id);
         
@@ -222,7 +225,7 @@ public class StudentController {
         }
         
         try {
-            applicationService.applyForJob(user, job);
+            applicationService.applyForJob(user, job, attachment);
             ra.addFlashAttribute("successMessage", "Application submitted successfully for " + job.getTitle());
         } catch (Exception e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());

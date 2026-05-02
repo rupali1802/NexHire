@@ -18,21 +18,38 @@ public class ApplicationService {
     private final ApplicationRepository applicationRepository;
     private final NotificationService notificationService;
     private final ActivityLogService activityLogService;
+    private final EmailService emailService;
 
     public ApplicationService(ApplicationRepository applicationRepository,
                               NotificationService notificationService,
-                              ActivityLogService activityLogService) {
+                              ActivityLogService activityLogService,
+                              EmailService emailService) {
         this.applicationRepository = applicationRepository;
         this.notificationService = notificationService;
         this.activityLogService = activityLogService;
+        this.emailService = emailService;
     }
 
-    public Application applyForJob(User user, Job job) {
+    public Application applyForJob(User user, Job job, org.springframework.web.multipart.MultipartFile attachment) {
         if (applicationRepository.existsByUserAndJob(user, job)) {
             throw new RuntimeException("You have already applied for this job");
         }
 
         Application application = new Application(user, job);
+        
+        // Handle Attachment
+        if (attachment != null && !attachment.isEmpty()) {
+            try {
+                String fileName = java.util.UUID.randomUUID().toString() + "_" + attachment.getOriginalFilename();
+                java.nio.file.Path path = java.nio.file.Paths.get("uploads/attachments/" + fileName);
+                java.nio.file.Files.createDirectories(path.getParent());
+                java.nio.file.Files.write(path, attachment.getBytes());
+                application.setAttachmentPath(fileName);
+            } catch (java.io.IOException e) {
+                System.err.println("Failed to store attachment: " + e.getMessage());
+            }
+        }
+
         Application saved = applicationRepository.save(application);
 
         notificationService.createNotification(
@@ -49,6 +66,14 @@ public class ApplicationService {
 
         activityLogService.log("APPLICATION_SUBMITTED",
                 "Applied for job: " + job.getTitle(), user);
+
+        // Send Email Notification
+        emailService.sendApplicationConfirmation(
+                user.getEmail(), 
+                user.getFullName(), 
+                job.getTitle(), 
+                job.getEmployer().getCompany() != null ? job.getEmployer().getCompany() : job.getEmployer().getFullName()
+        );
 
         return saved;
     }

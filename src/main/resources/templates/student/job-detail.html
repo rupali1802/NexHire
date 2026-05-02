@@ -1,129 +1,152 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/header :: head('Job Details')}"></head>
-<body>
+<body style="background: var(--bg-secondary);">
 <nav th:replace="~{fragments/header :: navbar}"></nav>
-<div class="app-layout">
-    <aside th:replace="~{fragments/sidebar :: student-sidebar}"></aside>
-    <main class="main-content">
-        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
-        <a th:href="@{/student/browse-jobs}" class="btn btn-secondary btn-sm mb-2">← Back to Jobs</a>
-        <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem">
-            <div class="card">
-                <div class="card-body">
-                    <div class="flex-between mb-2">
+<div class="container section" style="padding-top: 2rem;">
+    <a th:href="@{/student/browse-jobs}" class="btn btn-outline" style="margin-bottom: 2rem; padding: 0.5rem 1.25rem; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.5rem;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        Back to Browse
+    </a>
+
+    <div style="display: grid; grid-template-columns: 1fr 350px; gap: 2rem; align-items: start;">
+        
+        <!-- Left: Job Info -->
+        <main class="fade-up">
+            <div class="card" style="padding: 2.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+                    <div style="display: flex; gap: 1.5rem; align-items: center;">
+                        <div class="company-logo" style="width: 80px; height: 80px; font-size: 2rem; background: var(--accent);" 
+                             th:text="${job.employer != null ? (job.employer.company != null and !job.employer.company.isEmpty() ? job.employer.company.substring(0,1) : (job.employer.fullName != null and !job.employer.fullName.isEmpty() ? job.employer.fullName.substring(0,1) : 'J')) : 'J'}">G</div>
                         <div>
-                            <h1 style="font-size:1.5rem;font-weight:800" th:text="${job.title}">Title</h1>
-                            <p class="text-muted" th:text="${job.employer.company != null ? job.employer.company : job.employer.fullName}">Company</p>
+                            <h1 style="font-size: 2.25rem; margin-bottom: 0.25rem;" th:text="${job.title}">Job Title</h1>
+                            <p style="font-size: 1.1rem; color: var(--text-secondary);" th:text="${job.employer.company != null ? job.employer.company : job.employer.fullName}">Company Name</p>
                         </div>
-                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem">
-                            <span class="badge badge-primary" style="font-size:0.85rem;padding:0.4rem 1rem" th:text="${job.jobType.displayName}">Type</span>
-                            <span th:if="${job.urgent}" class="badge badge-danger badge-urgent">🔥 Hiring Now</span>
-                            <div th:if="${matchScore != null}" class="match-badge" th:classappend="${matchScore > 80 ? 'match-high' : (matchScore > 50 ? 'match-mid' : 'match-low')}">
-                                <span>🎯 [[${matchScore}]]% Match</span>
+                    </div>
+                    <div th:if="${matchScore != null}" class="badge match-high" style="padding: 0.75rem 1.25rem; border-radius: 12px; font-weight: 800;" th:classappend="${matchScore > 80 ? 'match-high' : (matchScore > 50 ? 'match-mid' : 'match-low')}">
+                        🎯 [[${matchScore}]]% Match
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 3rem;">
+                    <span class="badge badge-outline" style="padding: 0.6rem 1.25rem;">📍 <span th:text="${job.location}">Loc</span></span>
+                    <span class="badge badge-outline" style="padding: 0.6rem 1.25rem;">💰 <span th:text="${job.salaryDisplay}">Sal</span></span>
+                    <span class="badge badge-outline" style="padding: 0.6rem 1.25rem;">⏳ <span th:text="${job.jobType.displayName}">Type</span></span>
+                    <span class="badge badge-outline" style="padding: 0.6rem 1.25rem;">🎓 <span th:text="${job.experienceLevel}">Lvl</span></span>
+                </div>
+
+                <div style="margin-bottom: 3rem;">
+                    <h3 style="font-size: 1.25rem; margin-bottom: 1.25rem;">Job Description</h3>
+                    <div style="line-height: 1.8; color: var(--text-secondary); white-space: pre-line;" th:text="${job.description}">Description</div>
+                </div>
+
+                <div th:if="${job.skillsRequired}" style="margin-bottom: 3rem;">
+                    <h3 style="font-size: 1.25rem; margin-bottom: 1.25rem;">Skills & Requirements</h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                        <span th:each="skill : ${job.skillsRequired.split(',')}" class="badge" style="background: var(--bg-secondary); color: var(--text-primary); padding: 0.5rem 1rem;" th:text="${skill.trim()}">Skill</span>
+                    </div>
+                </div>
+
+                <hr style="border: none; border-top: 1px solid var(--border); margin: 3rem 0;">
+
+                <!-- Q&A -->
+                <div>
+                    <h3 style="font-size: 1.25rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                        Questions & Answers
+                    </h3>
+                    
+                    <form th:action="@{/student/job/{id}/ask(id=${job.id})}" method="post" style="margin-bottom: 2.5rem;">
+                        <div class="input-group">
+                            <textarea name="question" placeholder="Ask the employer a question..." rows="3" required style="border-radius: 15px;"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-outline" style="padding: 0.5rem 1.5rem;">Post Question</button>
+                    </form>
+
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <div th:each="q : ${questions}" class="card" style="background: var(--bg-secondary); border: none; padding: 1.5rem;">
+                            <div style="font-weight: 700; margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+                                <span th:text="'Q: ' + ${q.questionText}">Question</span>
+                                <span style="font-weight: 400; font-size: 0.8rem; color: var(--text-muted);" th:text="${#temporals.format(q.createdAt,'MMM dd')}">Date</span>
                             </div>
-                            <span class="view-count-badge">👁 [[${job.viewCount}]] views</span>
-                        </div>
-                    </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin:1.25rem 0">
-                        <span class="badge badge-secondary" style="font-size:0.85rem;padding:0.35rem 0.8rem">📍 <span th:text="${job.location}">Loc</span></span>
-                        <span class="badge badge-secondary" style="font-size:0.85rem;padding:0.35rem 0.8rem">💰 <span th:text="${job.salaryDisplay}">Sal</span></span>
-                        <span th:if="${job.experienceLevel}" class="badge badge-secondary" style="font-size:0.85rem;padding:0.35rem 0.8rem">🎯 <span th:text="${job.experienceLevel}">Lvl</span></span>
-                        <span th:if="${job.applicationDeadline}" class="badge badge-warning" style="font-size:0.85rem;padding:0.35rem 0.8rem">📅 Deadline: <span th:text="${job.applicationDeadline}">Date</span></span>
-                    </div>
-                    <hr style="border:none;border-top:1px solid var(--border);margin:1.25rem 0">
-                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:0.75rem">Description</h3>
-                    <div style="white-space:pre-line;color:var(--text-secondary);font-size:0.9rem;line-height:1.7" th:text="${job.description}">Desc</div>
-
-                    <div th:if="${job.skillsRequired != null and !job.skillsRequired.isEmpty()}" style="margin-top:1.5rem">
-                        <h3 style="font-size:1rem;font-weight:700;margin-bottom:0.75rem">Skills Required</h3>
-                        <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
-                            <span th:each="skill : ${job.skillsRequired.split(',')}" class="badge badge-info" th:text="${skill.trim()}" style="font-size:0.8rem;padding:0.3rem 0.7rem">Skill</span>
-                        </div>
-                    </div>
-
-                    <!-- Q&A Section -->
-                    <div class="mt-3">
-                        <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0">
-                        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem">Questions & Answers</h3>
-                        
-                        <div th:if="${user != null}" class="mb-2">
-                            <form th:action="@{/student/job/{id}/ask(id=${job.id})}" method="post">
-                                <div class="form-group">
-                                    <textarea name="question" class="form-control" placeholder="Ask a question about this job..." rows="2" required></textarea>
-                                </div>
-                                <button type="submit" class="btn btn-outline btn-sm">Post Question</button>
-                            </form>
-                        </div>
-
-                        <div th:if="${questions != null and !questions.isEmpty()}" style="display:flex;flex-direction:column;gap:1rem;margin-top:1rem">
-                            <div th:each="q : ${questions}" class="card" style="background:var(--bg-input);border:none">
-                                <div class="card-body" style="padding:1rem">
-                                    <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.5rem">
-                                        Q: <span th:text="${q.questionText}">Question</span>
-                                        <span style="font-weight:400;font-size:0.75rem;color:var(--text-muted);margin-left:0.5rem" th:text="${#temporals.format(q.createdAt,'MMM dd')}">Date</span>
-                                    </div>
-                                    <div th:if="${q.answerText != null}" style="padding-left:1.5rem;border-left:2px solid var(--primary);margin-top:0.5rem">
-                                        <div style="font-weight:600;font-size:0.85rem;color:var(--primary)">A: Employer Answer</div>
-                                        <div style="font-size:0.85rem;color:var(--text-secondary)" th:text="${q.answerText}">Answer</div>
-                                    </div>
-                                    <div th:if="${q.answerText == null}" style="font-size:0.8rem;color:var(--text-muted);font-style:italic;margin-top:0.5rem">
-                                        Waiting for employer's response...
-                                    </div>
-                                </div>
+                            <div th:if="${q.answerText}" style="margin-top: 1rem; padding-left: 1.5rem; border-left: 3px solid var(--accent);">
+                                <div style="font-weight: 700; font-size: 0.85rem; color: var(--accent); margin-bottom: 0.25rem;">Employer Response:</div>
+                                <p style="font-size: 0.9rem; color: var(--text-secondary);" th:text="${q.answerText}">Answer</p>
+                            </div>
+                            <div th:unless="${q.answerText}" style="margin-top: 1rem; color: var(--text-muted); font-size: 0.85rem; font-style: italic;">
+                                Waiting for employer response...
                             </div>
                         </div>
-                        <div th:if="${questions == null or questions.isEmpty()}" class="text-center py-2 text-muted" style="font-size:0.85rem">
-                            No questions asked yet. Be the first!
-                        </div>
+                    </div>
+                    <div th:if="${questions == null or questions.isEmpty()}" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                        No questions yet. Be the first to ask!
                     </div>
                 </div>
             </div>
-            <div>
-                <div class="card mb-2">
-                    <div class="card-body text-center">
-                        <div th:if="${hasApplied}">
-                            <span class="badge badge-success" style="font-size:0.95rem;padding:0.5rem 1.2rem">✓ Already Applied</span>
-                        </div>
-                        <div th:if="${user == null}">
-                            <a th:href="@{/auth/login}" class="btn btn-primary btn-block btn-lg">Sign in to Apply</a>
-                            <p class="text-xs text-muted mt-1">Create an account to start applying for jobs.</p>
-                        </div>
-                        <form th:if="${!hasApplied and user != null}" th:action="@{/student/apply/{id}(id=${job.id})}" method="post">
-                            <button type="submit" class="btn btn-primary btn-block btn-lg">Apply Now</button>
-                        </form>
-                        <form th:if="${user != null}" th:action="@{/student/save-job/{id}(id=${job.id})}" method="post" class="mt-1">
-                            <button type="submit" class="btn btn-outline btn-block" th:text="${isSaved ? '★ Unsave Job' : '☆ Save Job'}">Save</button>
-                        </form>
-                    </div>
+        </main>
+
+        <!-- Right: Actions Sidebar -->
+        <aside class="fade-up" style="position: sticky; top: 100px;">
+            <div class="card" style="padding: 2rem; text-align: center;">
+                <div th:if="${hasApplied}" class="alert" style="background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem; font-weight: 600;">
+                    ✓ You have applied for this job
                 </div>
-                <div class="card">
-                    <div class="card-header">Job Info</div>
-                    <div class="card-body">
-                        <div class="mb-1"><span class="text-sm fw-600">Posted:</span> <span class="text-sm" th:text="${#temporals.format(job.postedAt,'MMM dd, yyyy')}">-</span></div>
-                        <div class="mb-1"><span class="text-sm fw-600">Type:</span> <span class="text-sm" th:text="${job.jobType.displayName}">-</span></div>
-                        <div class="mb-1"><span class="text-sm fw-600">Location:</span> <span class="text-sm" th:text="${job.location}">-</span></div>
-                        <div class="mb-1"><span class="text-sm fw-600">Salary:</span> <span class="text-sm" th:text="${job.salaryDisplay}">-</span></div>
-                        <div th:if="${job.applicationDeadline}" class="mb-1">
-                            <span class="text-sm fw-600">Deadline:</span> 
-                            <span class="deadline-indicator" th:with="daysLeft=${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), job.applicationDeadline)}">
-                                <span th:class="${daysLeft > 7 ? 'deadline-green' : (daysLeft > 0 ? 'deadline-amber' : 'deadline-red')}">
-                                    <th:block th:if="${daysLeft > 0}">[[${daysLeft}]] days left</th:block>
-                                    <th:block th:if="${daysLeft == 0}">Closes today!</th:block>
-                                    <th:block th:if="${daysLeft < 0}">Closed</th:block>
-                                    (<span th:text="${job.applicationDeadline}"></span>)
-                                </span>
-                            </span>
-                        </div>
-                        <div class="mb-1"><span class="text-sm fw-600">Applicants:</span> <span class="text-sm" th:text="${job.applicationCount}">0</span></div>
+                
+                <form th:unless="${hasApplied}" th:action="@{/student/apply/{id}(id=${job.id})}" method="post" enctype="multipart/form-data">
+                    <div style="margin-bottom: 1.5rem; text-align: left;">
+                        <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Attachments (Optional: Portfolio, Certificate)</label>
+                        <input type="file" name="attachment" accept=".pdf,.doc,.docx" style="font-size: 0.8rem; width: 100%;">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; margin-bottom: 1rem;">Apply Now</button>
+                </form>
+
+                <form th:action="@{/student/save-job/{id}(id=${job.id})}" method="post">
+                    <button type="submit" class="btn btn-outline" style="width: 100%; padding: 0.75rem;" th:text="${isSaved ? '★ Saved' : '☆ Save Job'}">Save</button>
+                </form>
+
+                <div style="margin-top: 2.5rem; text-align: left;">
+                    <h4 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 1.25rem;">Job Summary</h4>
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 1rem;">
+                        <li style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                            <span style="color: var(--text-secondary);">Posted on</span>
+                            <span style="font-weight: 600;" th:text="${#temporals.format(job.postedAt,'MMM dd, yyyy')}">Date</span>
+                        </li>
+                        <li style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                            <span style="color: var(--text-secondary);">Applications</span>
+                            <span style="font-weight: 600;" th:text="${job.applicationCount}">0</span>
+                        </li>
+                        <li style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                            <span style="color: var(--text-secondary);">Views</span>
+                            <span style="font-weight: 600;" th:text="${job.viewCount}">0</span>
+                        </li>
+                        <li th:if="${job.applicationDeadline}" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+                            <span style="color: var(--text-secondary); font-size: 0.9rem;">Application Deadline</span>
+                            <div class="badge" th:classappend="${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), job.applicationDeadline) > 7 ? 'match-high' : 'match-low'}" style="text-align: center; padding: 0.5rem;">
+                                <span th:text="${job.applicationDeadline}">Date</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Social Share (Mock) -->
+            <div class="card" style="margin-top: 1.5rem; padding: 1.5rem;">
+                <h4 style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 1rem;">Share this job</h4>
+                <div style="display: flex; gap: 0.75rem;">
+                    <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
+                    </div>
+                    <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.761 0 5-2.239 5-5v-14c0-2.761-2.239-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
                     </div>
                 </div>
             </div>
-        </div>
-    </main>
+        </aside>
+    </div>
 </div>
-<script th:src="@{/js/app.js}"></script>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
+

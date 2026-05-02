@@ -30,14 +30,17 @@ public class EmployerController {
     private final JobService jobService;
     private final ApplicationService applicationService;
     private final NotificationService notificationService;
+    private final PdfService pdfService;
 
     public EmployerController(UserService userService, JobService jobService,
                               ApplicationService applicationService,
-                              NotificationService notificationService) {
+                              NotificationService notificationService,
+                              PdfService pdfService) {
         this.userService = userService;
         this.jobService = jobService;
         this.applicationService = applicationService;
         this.notificationService = notificationService;
+        this.pdfService = pdfService;
     }
 
     @GetMapping("/dashboard")
@@ -226,5 +229,41 @@ public class EmployerController {
         }
         writer.flush();
         writer.close();
+    }
+
+    @GetMapping("/hiring-report/{jobId}")
+    @ResponseBody
+    public org.springframework.http.ResponseEntity<byte[]> downloadHiringReport(@PathVariable Long jobId, Principal principal) {
+        User user = userService.findByEmail(principal.getName());
+        Job job = jobService.findById(jobId);
+        if (!job.getEmployer().getId().equals(user.getId())) {
+            return new org.springframework.http.ResponseEntity<>(org.springframework.http.HttpStatus.UNAUTHORIZED);
+        }
+
+        List<Application> apps = applicationService.getJobApplications(job);
+        byte[] pdf = pdfService.generateHiringReport(job, apps);
+        
+        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+        headers.setContentType(org.springframework.http.MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment", "HiringReport_" + job.getTitle().replace(" ", "_") + ".pdf");
+        
+        return new org.springframework.http.ResponseEntity<>(pdf, headers, org.springframework.http.HttpStatus.OK);
+    }
+
+    @GetMapping("/talent-pool")
+    public String talentPool(@RequestParam(required = false) String search, Principal principal, Model model) {
+        User employer = userService.findByEmail(principal.getName());
+        List<User> students;
+        if (search != null && !search.trim().isEmpty()) {
+            students = userService.searchStudents(search);
+        } else {
+            students = userService.findAllStudents();
+        }
+        
+        model.addAttribute("user", employer);
+        model.addAttribute("students", students);
+        model.addAttribute("search", search);
+        model.addAttribute("unreadCount", notificationService.getUnreadCount(employer));
+        return "employer/talent-pool";
     }
 }

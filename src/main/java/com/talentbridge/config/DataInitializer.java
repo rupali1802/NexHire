@@ -100,6 +100,17 @@ public class DataInitializer implements CommandLineRunner {
             jobs.add(createJob(hcl, "Technical Support Engineer", "Chennai", 350000.0, 550000.0, "Fresher", "Troubleshooting", "Resolve technical issues for clients.", JobType.FULL_TIME));
             jobs.add(createJob(google, "DevOps Engineer", "Hyderabad", 1500000.0, 2500000.0, "Mid-level", "Docker, Terraform", "Automate infrastructure and deployment pipelines.", JobType.FULL_TIME));
             jobs.add(createJob(zomato, "Operations Manager", "Mumbai", 900000.0, 1400000.0, "Mid-level", "Operations, Logistics", "Manage day-to-day business operations.", JobType.FULL_TIME));
+            
+            // New Additions: Remote & Part-time
+            jobs.add(createJob(startup, "Graphic Designer", "Remote", 500000.0, 800000.0, "Fresher", "Photoshop, Canva", "Create visually stunning assets for digital marketing.", JobType.REMOTE));
+            jobs.add(createJob(reliance, "Customer Support", "Remote", 250000.0, 400000.0, "Fresher", "Communication", "Help customers resolve issues via chat and email.", JobType.REMOTE));
+            jobs.add(createJob(tcs, "Technical Writer", "Remote", 600000.0, 900000.0, "1–3 years", "Documentation, API", "Write clear documentation for our software products.", JobType.REMOTE));
+            
+            jobs.add(createJob(zomato, "Delivery Coordinator", "Bangalore", 200000.0, 350000.0, "Fresher", "Logistics", "Part-time role to manage delivery routes.", JobType.PART_TIME));
+            jobs.add(createJob(wipro, "Night Shift Operator", "Chennai", 300000.0, 450000.0, "Fresher", "Basic PC", "Monitor systems during night hours (Part-time).", JobType.PART_TIME));
+            
+            jobs.add(createJob(google, "Software Research Intern", "Bangalore", 50000.0, 60000.0, "Fresher", "Algorithms, Data Structures", "High-paying internship for top talent.", JobType.INTERNSHIP));
+            jobs.add(createJob(infosys, "Systems Admin Intern", "Pune", 15000.0, 20000.0, "Fresher", "Networking", "Learn server management in a professional environment.", JobType.INTERNSHIP));
 
             jobRepository.saveAll(jobs);
             logger.info("30 Sample jobs created across multiple sectors.");

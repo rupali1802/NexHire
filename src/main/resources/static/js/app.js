@@ -316,34 +316,32 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 
-         / *   - - - - - - - - - -   F l o a t i n g   A c t i o n s   L o g i c   - - - - - - - - - -   * / 
-         c o n s t   s c r o l l T o T o p B t n   =   d o c u m e n t . g e t E l e m e n t B y I d ( ' s c r o l l T o T o p ' ) ; 
-         i f   ( s c r o l l T o T o p B t n )   { 
-                 w i n d o w . a d d E v e n t L i s t e n e r ( ' s c r o l l ' ,   ( )   = >   { 
-                         i f   ( w i n d o w . p a g e Y O f f s e t   >   3 0 0 )   { 
-                                 s c r o l l T o T o p B t n . s t y l e . d i s p l a y   =   ' f l e x ' ; 
-                         }   e l s e   { 
-                                 s c r o l l T o T o p B t n . s t y l e . d i s p l a y   =   ' n o n e ' ; 
-                         } 
-                 } ) ; 
- 
-                 s c r o l l T o T o p B t n . a d d E v e n t L i s t e n e r ( ' c l i c k ' ,   ( )   = >   { 
-                         w i n d o w . s c r o l l T o ( {   t o p :   0 ,   b e h a v i o r :   ' s m o o t h '   } ) ; 
-                 } ) ; 
-         } 
- 
-         c o n s t   f l o a t i n g C h a t T o g g l e   =   d o c u m e n t . g e t E l e m e n t B y I d ( ' f l o a t i n g C h a t T o g g l e ' ) ; 
-         i f   ( f l o a t i n g C h a t T o g g l e )   { 
-                 f l o a t i n g C h a t T o g g l e . a d d E v e n t L i s t e n e r ( ' c l i c k ' ,   ( )   = >   { 
-                         / /   T r i g g e r   e x i s t i n g   c h a t   m o d a l   o r   l o g i c 
-                         c o n s t   c h a t M o d a l   =   d o c u m e n t . g e t E l e m e n t B y I d ( ' c h a t M o d a l ' ) ; 
-                         i f   ( c h a t M o d a l )   { 
-                                 c h a t M o d a l . s t y l e . d i s p l a y   =   ' b l o c k ' ; 
-                                 / /   I f   i t ' s   a   s t u d e n t   d a s h b o a r d ,   m a y b e   w e   s h o w   a n   i n f o   m e s s a g e   i f   n o   c h a t   i s   a c t i v e 
-                         }   e l s e   { 
-                                 s h o w T o a s t ( ' O p e n   a n y   a p p l i c a t i o n   o r   j o b   t o   s t a r t   a   c o n v e r s a t i o n   w i t h   t h e   e m p l o y e r ! ' ,   ' i n f o ' ) ; 
-                         } 
-                 } ) ; 
-         } 
-  
- 
+/* ---------- Floating Actions Logic ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+    const scrollToTopBtn = document.getElementById('scrollToTop');
+    if (scrollToTopBtn) {
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                scrollToTopBtn.style.display = 'flex';
+            } else {
+                scrollToTopBtn.style.display = 'none';
+            }
+        });
+
+        scrollToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    const floatingChatToggle = document.getElementById('floatingChatToggle');
+    if (floatingChatToggle) {
+        floatingChatToggle.addEventListener('click', () => {
+            const chatModal = document.getElementById('chatModal');
+            if (chatModal) {
+                chatModal.style.display = 'block';
+            } else {
+                if (typeof showToast === 'function') showToast('Open any application or job to start a conversation with the employer!', 'info');
+            }
+        });
+    }
+});

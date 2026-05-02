@@ -47,7 +47,7 @@ public class SecurityConfig {
             .authenticationProvider(authenticationProvider())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/home", "/jobs", "/jobs/**", "/error").permitAll()
-                .requestMatchers("/auth/**").permitAll()
+                .requestMatchers("/auth/**", "/auth/verify-otp").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
                 .requestMatchers("/student/**").hasRole("STUDENT")
                 .requestMatchers("/employer/**").hasRole("EMPLOYER")
@@ -76,7 +76,7 @@ public class SecurityConfig {
                 .tokenValiditySeconds(86400)
             )
             .exceptionHandling(ex -> ex
-                .accessDeniedPage("/error/403")
+                .accessDeniedPage("/error")
             );
 
         return http.build();
@@ -87,6 +87,7 @@ public class SecurityConfig {
         return (request, response, authentication) -> {
             var authorities = authentication.getAuthorities();
             String redirectUrl = "/";
+            boolean isStudent = false;
 
             for (var authority : authorities) {
                 String role = authority.getAuthority();
@@ -98,11 +99,18 @@ public class SecurityConfig {
                     break;
                 } else if (role.equals("ROLE_STUDENT")) {
                     redirectUrl = "/student/dashboard";
+                    isStudent = true;
                     break;
                 }
             }
 
-            response.sendRedirect(redirectUrl);
+            if (isStudent) {
+                request.getSession().setAttribute("OTP_EMAIL", authentication.getName());
+                request.getSession().setAttribute("OTP_TARGET_URL", redirectUrl);
+                response.sendRedirect("/auth/verify-otp");
+            } else {
+                response.sendRedirect(redirectUrl);
+            }
         };
     }
 }

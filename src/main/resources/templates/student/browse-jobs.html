@@ -1,168 +1,144 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/header :: head('Browse Jobs')}"></head>
-<body>
+<body style="background: var(--bg-secondary);">
 <nav th:replace="~{fragments/header :: navbar}"></nav>
-<div class="app-layout">
-    <aside th:replace="~{fragments/sidebar :: student-sidebar}"></aside>
-    <main class="main-content">
-        <div class="page-header">
-            <div>
-                <h1>Explore Opportunities</h1>
-                <p class="text-muted"><span th:text="${totalResults}">0</span> professional roles available for you</p>
+
+<div class="container section" style="padding-top: 2rem;">
+    <div style="display: grid; grid-template-columns: 300px 1fr; gap: 2rem; align-items: start;">
+        
+        <!-- Sidebar Filters -->
+        <aside class="fade-up" style="position: sticky; top: 100px;">
+            <div class="card" style="padding: 1.5rem;">
+                <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                    Filters
+                </h3>
+                
+                <form th:action="@{/student/browse-jobs}" method="get" id="filterForm">
+                    <div class="input-group">
+                        <label>Search Keyword</label>
+                        <input type="text" name="keyword" th:value="${keyword}" placeholder="Job title, skill..." style="padding: 0.75rem 1rem;">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Location</label>
+                        <select name="location">
+                            <option value="">All Locations</option>
+                            <option value="Bangalore" th:selected="${location == 'Bangalore'}">Bangalore</option>
+                            <option value="Hyderabad" th:selected="${location == 'Hyderabad'}">Hyderabad</option>
+                            <option value="Mumbai" th:selected="${location == 'Mumbai'}">Mumbai</option>
+                            <option value="Chennai" th:selected="${location == 'Chennai'}">Chennai</option>
+                            <option value="Delhi" th:selected="${location == 'Delhi'}">Delhi</option>
+                            <option value="Remote" th:selected="${location == 'Remote'}">Remote</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Experience</label>
+                        <select name="experienceLevel">
+                            <option value="">Any Experience</option>
+                            <option value="Fresher" th:selected="${experienceLevel == 'Fresher'}">Fresher</option>
+                            <option value="1–3 years" th:selected="${experienceLevel == '1–3 years'}">1–3 years</option>
+                            <option value="Mid-level" th:selected="${experienceLevel == 'Mid-level'}">Mid-level</option>
+                            <option value="Senior" th:selected="${experienceLevel == 'Senior'}">Senior</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Job Type</label>
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem;">
+                            <label style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.95rem; cursor: pointer; color: var(--text-secondary);">
+                                <input type="radio" name="jobType" value="" th:checked="${jobType == null}" style="width: 18px; height: 18px; accent-color: var(--accent);"> Any Type
+                            </label>
+                            <label th:each="jt : ${jobTypes}" style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.95rem; cursor: pointer; color: var(--text-secondary);">
+                                <input type="radio" name="jobType" th:value="${jt}" th:checked="${jobType == jt}" style="width: 18px; height: 18px; accent-color: var(--accent);"> <span th:text="${jt.displayName}"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 2rem;">
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem;">Apply Filters</button>
+                        <a th:href="@{/student/browse-jobs}" class="btn btn-outline" style="width: 100%; padding: 0.85rem; text-align: center; border-color: rgba(255,255,255,0.1);">Reset All</a>
+                    </div>
+                </form>
             </div>
-        </div>
+        </aside>
 
-        <div class="browse-container">
-            <!-- Sidebar Filters -->
-            <div class="browse-sidebar">
-                <div class="card">
-                    <div class="card-header">Filters</div>
-                    <div class="card-body">
-                        <form th:action="@{/student/browse-jobs}" method="get" id="filterForm">
-                            <div class="form-group">
-                                <label class="form-label">Search Keyword</label>
-                                <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Job title, skills...">
-                            </div>
-                            
-                            <div class="form-group">
-                                <label class="form-label">Location</label>
-                                <select name="location" class="form-control">
-                                    <option value="">All Locations</option>
-                                    <option value="Bangalore" th:selected="${location == 'Bangalore'}">Bangalore</option>
-                                    <option value="Hyderabad" th:selected="${location == 'Hyderabad'}">Hyderabad</option>
-                                    <option value="Mumbai" th:selected="${location == 'Mumbai'}">Mumbai</option>
-                                    <option value="Chennai" th:selected="${location == 'Chennai'}">Chennai</option>
-                                    <option value="Delhi" th:selected="${location == 'Delhi'}">Delhi</option>
-                                    <option value="Pune" th:selected="${location == 'Pune'}">Pune</option>
-                                    <option value="Remote" th:selected="${location == 'Remote'}">Remote</option>
-                                </select>
-                            </div>
+        <!-- Main Content -->
+        <main>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <div>
+                    <h2 style="font-size: 1.75rem;">Explore <span class="highlight">Opportunities</span></h2>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;"><span th:text="${totalResults != null ? totalResults : '0'}">0</span> results found matching your profile.</p>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.8rem;">Sort: Latest</button>
+                </div>
+            </div>
 
-                            <div class="form-group">
-                                <label class="form-label">Job Type</label>
-                                <div class="filter-options">
-                                    <label class="checkbox-label" th:each="jt : ${jobTypes}">
-                                        <input type="radio" name="jobType" th:value="${jt}" th:checked="${jobType == jt}"> 
-                                        <span th:text="${jt.displayName}">Full Time</span>
-                                    </label>
-                                    <label class="checkbox-label">
-                                        <input type="radio" name="jobType" value="" th:checked="${jobType == null}"> 
-                                        <span>Any Type</span>
-                                    </label>
+            <div th:if="${jobsWithScore == null or jobsWithScore.isEmpty()}" class="card fade-up" style="text-align: center; padding: 5rem 2rem;">
+                <div style="font-size: 4rem; margin-bottom: 1.5rem;">🔍</div>
+                <h3>No jobs found</h3>
+                <p style="color: var(--text-muted); margin-bottom: 2rem;">Try adjusting your filters to find more results.</p>
+                <a th:href="@{/student/browse-jobs}" class="btn btn-primary">Clear All Filters</a>
+            </div>
+
+            <div th:if="${jobsWithScore != null and !jobsWithScore.isEmpty()}" style="display: grid; gap: 1.5rem;">
+                <div th:each="item : ${jobsWithScore}" class="card job-card fade-up" th:with="job=${item.job}, matchScore=${item.matchScore}" style="padding: 1.75rem; display: flex; gap: 1.5rem; align-items: flex-start;">
+                    <div class="company-logo" 
+                         th:style="'flex-shrink: 0; width: 64px; height: 64px; font-size: 1.5rem; background: ' + ${job.employer != null and job.employer.fullName != null ? (job.employer.fullName.length() % 2 == 0 ? '#4F46E5' : '#6c63ff') : '#4F46E5'}" 
+                         th:text="${job.employer != null ? (job.employer.company != null and !job.employer.company.isEmpty() ? job.employer.company.substring(0,1) : (job.employer.fullName != null and !job.employer.fullName.isEmpty() ? job.employer.fullName.substring(0,1) : 'J')) : 'J'}">G</div>
+                    <div class="job-info" style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                            <h3 style="font-size: 1.35rem; margin-bottom: 0.25rem;" th:text="${job.title}">Senior Developer</h3>
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <div class="badge" th:classappend="${matchScore > 80 ? 'match-high' : (matchScore > 50 ? 'match-mid' : 'match-low')}" style="padding: 0.4rem 0.8rem; border-radius: 12px; font-weight: 700; font-size: 0.8rem; border: 1px solid transparent;">
+                                    🎯 [[${matchScore}]]% Match
+                                </div>
+                                <button class="btn" style="background: transparent; color: var(--text-muted); padding: 0; transition: var(--transition);">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="job-meta" style="margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.75rem; color: var(--text-secondary); font-size: 0.95rem;">
+                            <span th:text="${job.employer != null ? (job.employer.company != null ? job.employer.company : job.employer.fullName) : 'Partner'}" style="font-weight: 600;">Company</span>
+                            <div class="dot"></div>
+                            <span th:text="${job.location}">Remote</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div class="job-salary" style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary);" th:text="${job.salaryDisplay}">₹15-20 LPA</div>
+                                <div class="job-tags" style="display: flex; gap: 0.75rem;">
+                                    <span class="badge badge-outline" style="padding: 0.35rem 0.85rem; border-color: rgba(255,255,255,0.1);" th:text="${job.jobType.displayName}">Full-Time</span>
+                                    <span class="badge" style="background: rgba(255,255,255,0.05); color: var(--text-secondary); padding: 0.35rem 0.85rem;" th:text="${job.experienceLevel != null ? job.experienceLevel : 'Fresher'}">Fresher</span>
                                 </div>
                             </div>
-
-                            <div class="form-group">
-                                <label class="form-label">Experience Level</label>
-                                <select name="experienceLevel" class="form-control">
-                                    <option value="">All Experience</option>
-                                    <option value="Fresher" th:selected="${experienceLevel == 'Fresher'}">Fresher</option>
-                                    <option value="1–3 years" th:selected="${experienceLevel == '1–3 years'}">1–3 years</option>
-                                    <option value="Mid-level" th:selected="${experienceLevel == 'Mid-level'}">Mid-level</option>
-                                    <option value="Senior" th:selected="${experienceLevel == 'Senior'}">Senior Level</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label">Salary Range (LPA)</label>
-                                <div class="salary-inputs">
-                                    <input type="number" name="salaryMin" th:value="${salaryMin}" class="form-control" placeholder="Min">
-                                    <span class="to">to</span>
-                                    <input type="number" name="salaryMax" th:value="${salaryMax}" class="form-control" placeholder="Max">
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary btn-block mt-2">Apply Filters</button>
-                            <a th:href="@{/student/browse-jobs}" class="btn btn-outline btn-block mt-1">Reset All</a>
-                        </form>
+                            <a th:href="@{/student/job/{id}(id=${job.id})}" class="btn btn-primary" style="padding: 0.75rem 2rem; border-radius: 12px; font-weight: 600;">View Details</a>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Job Listings -->
-            <div class="browse-content">
-                <div th:if="${jobsWithScore == null or jobsWithScore.isEmpty()}" class="empty-state card py-5">
-                    <svg class="empty-illustration" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
-                    <h3>No matching jobs found</h3>
-                    <p>Try adjusting your filters or search terms to find what you're looking for.</p>
-                </div>
-
-                <div th:if="${jobsWithScore != null and !jobsWithScore.isEmpty()}" class="jobs-grid">
-                    <div th:each="item : ${jobsWithScore}" class="job-card interactive" th:with="job=${item.job}, matchScore=${item.matchScore}">
-                        <div class="job-card-header">
-                            <div class="company-logo-placeholder" th:text="${#strings.substring(job.employer.company != null ? job.employer.company : job.employer.fullName, 0, 1)}">G</div>
-                            <div class="header-info">
-                                <h3 class="job-title" th:text="${job.title}">Software Engineer</h3>
-                                <div class="company-name" th:text="${job.employer.company != null ? job.employer.company : job.employer.fullName}">Google</div>
-                            </div>
-                            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
-                                <div class="job-type-badge" th:text="${job.jobType.displayName}">Full-time</div>
-                                <span th:if="${job.urgent}" class="badge badge-danger badge-urgent">🔥 Hiring Now</span>
-                                <div class="match-badge" th:classappend="${matchScore > 80 ? 'match-high' : (matchScore > 50 ? 'match-mid' : 'match-low')}">
-                                    <span>🎯 [[${matchScore}]]% Match</span>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="job-details-brief">
-                            <div class="detail-item">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                <span th:text="${job.location}">Bangalore</span>
-                            </div>
-                            <div class="detail-item">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                <span th:text="${job.salaryDisplay}">₹6-10 LPA</span>
-                            </div>
-                            <div class="detail-item">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                                <span th:text="${job.experienceLevel}">Fresher</span>
-                            </div>
-                            <div class="detail-item">
-                                <span class="text-xs fw-600" style="color: var(--primary)">👥 [[${job.applicationCount}]] applicants</span>
-                            </div>
-                        </div>
-
-                        <div class="skills-preview">
-                            <span th:each="skill : ${#strings.arraySplit(job.skillsRequired, ',')}" class="skill-tag" th:text="${#strings.trim(skill)}">Java</span>
-                        </div>
-
-                        <div class="job-card-footer">
-                            <div style="display:flex;flex-direction:column;gap:0.25rem">
-                                <span class="posted-date">Posted <span th:text="${#temporals.format(job.postedAt,'MMM dd')}">Date</span> • <span class="view-count-badge">👁 [[${job.viewCount}]] views</span></span>
-                                <span th:if="${job.applicationDeadline != null}" class="deadline-indicator"
-                                      th:with="daysLeft=${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), job.applicationDeadline)}">
-                                    <span th:class="${daysLeft > 7 ? 'deadline-green' : (daysLeft > 0 ? 'deadline-amber' : 'deadline-red')}">
-                                        <th:block th:if="${daysLeft > 0}">[[${daysLeft}]] days left</th:block>
-                                        <th:block th:if="${daysLeft == 0}">Closes today!</th:block>
-                                        <th:block th:if="${daysLeft < 0}">Closed</th:block>
-                                    </span>
-                                </span>
-                            </div>
-                            <a th:href="@{/student/job/{id}(id=${job.id})}" class="btn btn-primary">View Details</a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Pagination -->
-                <div class="pagination" th:if="${jobPage != null and jobPage.totalPages > 1}">
-                    <a th:if="${jobPage.hasPrevious()}" 
-                       th:href="@{/student/browse-jobs(page=${jobPage.number - 1}, keyword=${keyword}, location=${location}, jobType=${jobType}, experienceLevel=${experienceLevel}, salaryMin=${salaryMin}, salaryMax=${salaryMax})}" 
-                       class="page-link">&laquo; Prev</a>
-                    
-                    <span th:each="i : ${#numbers.sequence(0, jobPage.totalPages - 1)}">
-                        <a th:href="@{/student/browse-jobs(page=${i}, keyword=${keyword}, location=${location}, jobType=${jobType}, experienceLevel=${experienceLevel}, salaryMin=${salaryMin}, salaryMax=${salaryMax})}" 
-                           class="page-link" th:classappend="${i == jobPage.number} ? 'active' : ''" th:text="${i + 1}">1</a>
-                    </span>
-                    
-                    <a th:if="${jobPage.hasNext()}" 
-                       th:href="@{/student/browse-jobs(page=${jobPage.number + 1}, keyword=${keyword}, location=${location}, jobType=${jobType}, experienceLevel=${experienceLevel}, salaryMin=${salaryMin}, salaryMax=${salaryMax})}" 
-                       class="page-link">Next &raquo;</a>
-                </div>
+            <!-- Pagination -->
+            <div th:if="${jobPage != null and jobPage.totalPages > 1}" style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 3rem;">
+                <a th:if="${jobPage.hasPrevious()}" 
+                   th:href="@{/student/browse-jobs(page=${jobPage.number - 1}, keyword=${keyword}, location=${location}, jobType=${jobType}, experienceLevel=${experienceLevel}, salaryMin=${salaryMin}, salaryMax=${salaryMax})}" 
+                   class="btn btn-outline" style="padding: 0.5rem 1rem;">&laquo;</a>
+                
+                <span th:each="i : ${#numbers.sequence(0, jobPage.totalPages - 1)}">
+                    <a th:href="@{/student/browse-jobs(page=${i}, keyword=${keyword}, location=${location}, jobType=${jobType}, experienceLevel=${experienceLevel}, salaryMin=${salaryMin}, salaryMax=${salaryMax})}" 
+                       class="btn" th:classappend="${i == jobPage.number ? 'btn-primary' : 'btn-outline'}" th:text="${i + 1}" style="padding: 0.5rem 1rem;">1</a>
+                </span>
+                
+                <a th:if="${jobPage.hasNext()}" 
+                   th:href="@{/student/browse-jobs(page=${jobPage.number + 1}, keyword=${keyword}, location=${location}, jobType=${jobType}, experienceLevel=${experienceLevel}, salaryMin=${salaryMin}, salaryMax=${salaryMax})}" 
+                   class="btn btn-outline" style="padding: 0.5rem 1rem;">&raquo;</a>
             </div>
-        </div>
-    </main>
+        </main>
+    </div>
 </div>
-<script th:src="@{/js/app.js}"></script>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

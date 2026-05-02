@@ -128,4 +128,34 @@ public class AuthController {
         }
         return "redirect:/auth/login";
     }
+
+    @GetMapping("/verify-otp")
+    public String verifyOtpPage(jakarta.servlet.http.HttpSession session, Model model) {
+        String email = (String) session.getAttribute("OTP_EMAIL");
+        if (email == null) return "redirect:/auth/login";
+        
+        userService.generateAndSendOtp(email);
+        model.addAttribute("email", email);
+        return "auth/verify-otp";
+    }
+
+    @PostMapping("/verify-otp")
+    public String processVerifyOtp(@RequestParam("otp") String otp,
+                                   jakarta.servlet.http.HttpSession session,
+                                   RedirectAttributes redirectAttributes) {
+        String email = (String) session.getAttribute("OTP_EMAIL");
+        String targetUrl = (String) session.getAttribute("OTP_TARGET_URL");
+        
+        if (email == null) return "redirect:/auth/login";
+        
+        if (userService.verifyOtp(email, otp)) {
+            session.removeAttribute("OTP_EMAIL");
+            session.removeAttribute("OTP_TARGET_URL");
+            session.setAttribute("2FA_VERIFIED", true);
+            return "redirect:" + (targetUrl != null ? targetUrl : "/");
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "Invalid or expired OTP. Please try again.");
+            return "redirect:/auth/verify-otp";
+        }
+    }
 }

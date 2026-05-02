@@ -27,31 +27,49 @@
             </form>
         </div>
 
-        <div class="table-wrapper">
-            <table>
-                <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
-                <tbody>
-                    <tr th:each="u : ${users}">
-                        <td class="fw-600" th:text="${u.fullName}">Name</td>
-                        <td class="text-sm" th:text="${u.email}">Email</td>
-                        <td><span class="badge"
-                            th:classappend="${u.role.name() == 'ADMIN'} ? 'badge-danger' : (${u.role.name() == 'EMPLOYER'} ? 'badge-warning' : 'badge-info')"
-                            th:text="${u.role}">Role</span></td>
-                        <td class="text-sm" th:text="${#temporals.format(u.createdAt,'MMM dd, yyyy')}">Date</td>
-                        <td><span class="badge" th:classappend="${u.enabled ? 'badge-success' : 'badge-danger'}" th:text="${u.enabled ? 'Active' : 'Disabled'}">St</span></td>
-                        <td>
-                            <div style="display:flex;gap:0.4rem">
-                                <form th:action="@{/admin/toggle-user/{id}(id=${u.id})}" method="post" style="margin:0">
-                                    <button type="submit" class="btn btn-sm" th:classappend="${u.enabled ? 'btn-secondary' : 'btn-success'}" th:text="${u.enabled ? 'Disable' : 'Enable'}">Toggle</button>
-                                </form>
-                                <form th:if="${u.role.name() != 'ADMIN'}" th:action="@{/admin/delete-user/{id}(id=${u.id})}" method="post" style="margin:0">
-                                    <button type="submit" class="btn btn-sm btn-danger" data-confirm="Delete this user permanently?">Delete</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <div class="card" style="overflow: hidden;">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="padding-left: 1.5rem;">User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th style="text-align: right; padding-right: 1.5rem;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="u : ${users}">
+                            <td style="padding-left: 2rem; width: 25%;">
+                                <div style="display: flex; align-items: center; gap: 1rem;">
+                                    <div class="user-avatar-sm" th:text="${u.fullName.substring(0,1)}">U</div>
+                                    <span th:text="${u.fullName}" style="font-weight: 700;">User Name</span>
+                                </div>
+                            </td>
+                            <td style="width: 25%; color: var(--text-secondary);" th:text="${u.email}">Email</td>
+                            <td style="width: 15%;">
+                                <span class="badge" th:classappend="${u.role.name() == 'ADMIN'} ? 'match-high' : (${u.role.name() == 'EMPLOYER'} ? 'match-mid' : 'badge-outline')" th:text="${u.role}">Role</span>
+                            </td>
+                            <td style="width: 10%;">
+                                <span class="badge" th:classappend="${u.enabled ? 'badge-success' : 'match-low'}" th:text="${u.enabled ? 'Active' : 'Disabled'}">Status</span>
+                            </td>
+                            <td style="width: 15%; color: var(--text-muted); font-size: 0.85rem;" th:text="${#temporals.format(u.createdAt,'MMM dd, yyyy')}">Date</td>
+                            <td style="text-align: right; padding-right: 2rem; width: 10%;">
+                                <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+                                    <form th:action="@{/admin/toggle-user/{id}(id=${u.id})}" method="post" style="margin:0">
+                                        <button type="submit" class="btn btn-sm" th:classappend="${u.enabled ? 'btn-outline' : 'btn-primary'}" th:text="${u.enabled ? 'Disable' : 'Enable'}">Toggle</button>
+                                    </form>
+                                    <form th:if="${u.role.name() != 'ADMIN'}" th:action="@{/admin/delete-user/{id}(id=${u.id})}" method="post" style="margin:0">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this user permanently?')">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </main>
 </div>

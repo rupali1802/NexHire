@@ -1,159 +1,152 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/header :: head('Dashboard')}"></head>
-<body>
+<body style="background: var(--bg-secondary);">
 <nav th:replace="~{fragments/header :: navbar}"></nav>
-<div class="app-layout">
-    <aside th:replace="~{fragments/sidebar :: student-sidebar}"></aside>
-    <main class="main-content">
-        <div class="page-header">
-            <h1>Welcome, <span th:text="${user.fullName}">Student</span> 👋</h1>
-            <p>Here's an overview of your job search activity</p>
-        </div>
-        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-        
-        <!-- Feature 1: Profile Completion Score -->
-        <div class="card mb-3">
-            <div class="card-body">
-                <div class="flex-between">
-                    <h3 class="text-sm fw-700">Profile Completion</h3>
-                    <span class="text-sm fw-700" th:text="${completionScore + '%'}">70%</span>
-                </div>
-                <div class="progress-container">
-                    <div class="progress-bar" th:style="'width: ' + ${completionScore} + '%'"></div>
-                </div>
-                <p class="text-xs text-muted" th:if="${completionScore < 100}">Complete your profile to stand out to employers!</p>
-                <p class="text-xs" style="color: var(--success)" th:if="${completionScore == 100}">✨ Your profile is perfectly complete!</p>
-            </div>
-        </div>
 
-        <div class="stats-grid">
-            <div class="stat-card indigo">
-                <div class="stat-value" th:attr="data-count=${totalApplications}" th:text="${totalApplications}">0</div>
-                <div class="stat-label">Total Applications</div>
-            </div>
-            <div class="stat-card blue">
-                <div class="stat-value" th:attr="data-count=${reviewCount}" th:text="${reviewCount}">0</div>
-                <div class="stat-label">Under Review</div>
-            </div>
-            <div class="stat-card green">
-                <div class="stat-value" th:attr="data-count=${shortlistedCount}" th:text="${shortlistedCount}">0</div>
-                <div class="stat-label">Shortlisted</div>
-            </div>
-            <div class="stat-card orange">
-                <div class="stat-value" th:attr="data-count=${savedJobsCount}" th:text="${savedJobsCount}">0</div>
-                <div class="stat-label">Saved Jobs</div>
-            </div>
-        </div>
+<div class="container section" style="padding-top: 2rem;">
+    <div class="fade-up" style="margin-bottom: 3rem;">
+        <h1 style="font-size: 2.25rem; margin-bottom: 0.5rem;">Welcome back, <span class="highlight" th:text="${user.fullName}">Student</span>!</h1>
+        <p style="color: var(--text-secondary);">Here's your career progress at a glance.</p>
+    </div>
 
-        <!-- Job Recommendations -->
-        <div class="card mb-3" th:if="${recommendedJobs != null and !recommendedJobs.isEmpty()}">
-            <div class="card-header flex-between">
-                <span>Jobs Recommended for You</span>
-                <a th:href="@{/student/browse-jobs}" class="text-xs text-primary">View all matches →</a>
-            </div>
-            <div class="card-body" style="padding: 1rem;">
-                <div class="recommendations-grid">
-                    <div th:each="rj : ${recommendedJobs}" class="recommendation-item">
-                        <div class="rec-card">
-                            <div class="flex-between">
-                                <h4 th:text="${rj.job.title}" class="fw-700" style="font-size: 0.95rem;">Job Title</h4>
-                                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px">
-                                    <span class="badge badge-urgent" style="font-size: 0.6rem; padding: 2px 4px" th:if="${rj.job.urgent}">URGENT</span>
-                                    <span class="badge" th:classappend="${rj.matchScore >= 80} ? 'badge-success' : (${rj.matchScore >= 50} ? 'badge-warning' : 'badge-secondary')" 
-                                          style="font-size: 0.65rem;" th:text="${rj.matchScore + '% Match'}">85% Match</span>
-                                </div>
-                            </div>
-                            <p class="text-xs text-muted mb-2" th:text="${rj.job.employer.company != null ? rj.job.employer.company : rj.job.employer.fullName}">Company</p>
-                            <div class="flex-between align-center">
-                                <div class="text-xs text-secondary">
-                                    <span th:text="${rj.job.location}">Location</span> • <span th:text="${rj.job.jobType.displayName}">Type</span>
-                                </div>
-                                <a th:href="@{/student/job/{id}(id=${rj.job.id})}" class="btn btn-primary btn-xs">View</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns: 1.5fr 1fr;gap:1.5rem">
-            <div class="card mb-3">
-                <div class="card-header">Recent Applications</div>
-                <div class="card-body" th:if="${recentApplications.isEmpty()}">
-                    <div class="empty-state">
-                        <svg class="empty-illustration" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" /></svg>
-                        <h3>No applications yet</h3>
-                        <p>Start browsing jobs and submit your first application!</p>
-                        <a th:href="@{/student/browse-jobs}" class="btn btn-primary mt-2 btn-scale">Browse Jobs</a>
-                    </div>
-                </div>
-                <div th:if="${!recentApplications.isEmpty()}" class="table-wrapper">
-                    <table>
-                        <thead><tr><th>Job Title</th><th>Company</th><th>Status</th></tr></thead>
-                        <tbody>
-                            <tr th:each="app : ${recentApplications}">
-                                <td><a th:href="@{/student/job/{id}(id=${app.job.id})}" th:text="${app.job.title}" class="fw-600">Title</a></td>
-                                <td th:text="${app.job.employer.company != null ? app.job.employer.company : app.job.employer.fullName}">Company</td>
-                                <td>
-                                    <span class="badge"
-                                          th:classappend="${app.status.name() == 'APPLIED'} ? 'badge-info' : (${app.status.name() == 'UNDER_REVIEW'} ? 'badge-warning' : (${app.status.name() == 'SHORTLISTED'} ? 'badge-success' : 'badge-danger'))"
-                                          th:text="${app.status.displayName}">Status</span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div th:if="${!recentApplications.isEmpty()}" class="card-footer text-right">
-                    <a th:href="@{/student/my-applications}" class="btn btn-outline btn-sm">View All →</a>
-                </div>
-            </div>
-
+    <!-- Stats Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+        <div class="card fade-up" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+            <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(79, 70, 229, 0.1); color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">📄</div>
             <div>
-                <!-- Upcoming Interviews -->
-                <div class="card mb-3">
-                    <div class="card-header">Upcoming Interviews</div>
-                    <div class="card-body">
-                        <div th:if="${upcomingInterviews == null or upcomingInterviews.isEmpty()}" class="text-center py-4 text-muted">
-                            <p style="font-size: 0.85rem">No interviews scheduled yet.</p>
-                        </div>
-                        <div th:if="${upcomingInterviews != null and !upcomingInterviews.isEmpty()}" style="display:flex;flex-direction:column;gap:0.75rem">
-                            <div th:each="i : ${upcomingInterviews}" class="card" style="background:var(--bg-input);border:none;padding:12px">
-                                <div class="flex-between">
-                                    <div class="fw-700 text-sm" th:text="${i.application.job.title}">Job</div>
-                                    <span class="badge badge-primary" style="font-size:0.7rem" th:text="${i.type}">Type</span>
-                                </div>
-                                <div class="text-xs text-secondary mt-1">
-                                    <span class="calendar-dot"></span>
-                                    <span th:text="${#temporals.format(i.scheduledAt,'MMM dd, HH:mm')}">Date</span>
-                                </div>
-                                <div th:if="${i.meetingLink}" class="mt-2">
-                                    <a th:href="${i.meetingLink}" target="_blank" class="btn btn-primary btn-sm btn-block">Join Meeting</a>
-                                </div>
+                <div class="count-up" style="font-size: 1.5rem; font-weight: 800;" th:text="${totalApplications}">0</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Applied</div>
+            </div>
+        </div>
+        <div class="card fade-up" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+            <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">🎯</div>
+            <div>
+                <div class="count-up" style="font-size: 1.5rem; font-weight: 800;" th:text="${shortlistedCount}">0</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Shortlisted</div>
+            </div>
+        </div>
+        <div class="card fade-up" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+            <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(245, 158, 11, 0.1); color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">⏳</div>
+            <div>
+                <div class="count-up" style="font-size: 1.5rem; font-weight: 800;" th:text="${reviewCount}">0</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">In Review</div>
+            </div>
+        </div>
+        <div class="card fade-up" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+            <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(236, 72, 153, 0.1); color: #ec4899; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">★</div>
+            <div>
+                <div class="count-up" style="font-size: 1.5rem; font-weight: 800;" th:text="${savedJobsCount}">0</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Saved</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+        <div>
+            <!-- Job Recommendations -->
+            <div th:if="${recommendedJobs != null and !recommendedJobs.isEmpty()}" style="margin-bottom: 3rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.25rem;">Matches for You</h3>
+                    <a th:href="@{/student/browse-jobs}" style="font-size: 0.8rem; color: var(--accent); font-weight: 600;">View All</a>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr; gap: 1.25rem;">
+                    <div th:each="rj : ${recommendedJobs}" class="card job-card fade-up">
+                        <div class="company-logo" th:text="${rj.job.employer != null ? (rj.job.employer.company != null and !rj.job.employer.company.isEmpty() ? rj.job.employer.company.substring(0,1) : (rj.job.employer.fullName != null and !rj.job.employer.fullName.isEmpty() ? rj.job.employer.fullName.substring(0,1) : 'C')) : 'C'}">C</div>
+                        
+                        <div class="job-info">
+                            <h4 th:text="${rj.job.title}" style="font-size: 1.1rem; margin-bottom: 0.25rem;">Job Title</h4>
+                            <div class="job-meta">
+                                <span th:text="${rj.job.employer.company != null ? rj.job.employer.company : rj.job.employer.fullName}">Company</span>
+                                <span class="dot"></span>
+                                <span th:text="${rj.job.location}">Location</span>
+                                <span class="dot"></span>
+                                <span th:text="${rj.job.jobType.displayName}">Type</span>
                             </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Feature 7: Recently Viewed Jobs -->
-                <div class="card" th:if="${recentlyViewedJobs != null}">
-                    <div class="card-header">Recently Viewed</div>
-                    <div class="card-body" style="padding: 12px">
-                        <div class="recently-viewed-list">
-                            <a th:each="rj : ${recentlyViewedJobs}" th:href="@{/student/job/{id}(id=${rj.id})}" class="recent-job-item" style="margin-bottom: 8px">
-                                <div class="recent-job-icon" th:text="${#strings.substring(rj.employer.company != null ? rj.employer.company : rj.employer.fullName, 0, 1)}">G</div>
-                                <div class="recent-job-info">
-                                    <h4 th:text="${rj.title}">Software Engineer</h4>
-                                    <p th:text="${rj.employer.company != null ? rj.employer.company : rj.employer.fullName}">Google</p>
-                                </div>
-                            </a>
+                        <div style="display: flex; align-items: center; gap: 1.5rem;">
+                            <div class="badge" th:classappend="${rj.matchScore > 80 ? 'match-high' : (rj.matchScore > 50 ? 'match-mid' : 'match-low')}" 
+                                 style="padding: 0.5rem 1rem; border-radius: 10px; font-weight: 700;">
+                                [[${rj.matchScore}]]% Match
+                            </div>
+                            <a th:href="@{/student/job/{id}(id=${rj.job.id})}" class="btn btn-primary" style="padding: 0.6rem 1.5rem; font-size: 0.85rem;">Apply Now</a>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <!-- Recent Applications -->
+            <div class="card fade-up" style="padding: 1.5rem;">
+                <h3 style="font-size: 1.25rem; margin-bottom: 1.5rem;">Recent Applications</h3>
+                <div th:if="${recentApplications.isEmpty()}" style="text-align: center; padding: 3rem;">
+                    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">You haven't applied to any jobs yet.</p>
+                    <a th:href="@{/student/browse-jobs}" class="btn btn-outline">Start Browsing</a>
+                </div>
+                <div th:if="${!recentApplications.isEmpty()}">
+                    <div th:each="app : ${recentApplications}" class="card job-card" style="padding: 1rem; margin-bottom: 0.75rem; border: none; background: var(--bg-secondary);">
+                        <div class="company-logo" style="width: 40px; height: 40px; font-size: 1rem;" 
+                             th:text="${app.job.employer != null ? (app.job.employer.company != null and !app.job.employer.company.isEmpty() ? app.job.employer.company.substring(0,1) : (app.job.employer.fullName != null and !app.job.employer.fullName.isEmpty() ? app.job.employer.fullName.substring(0,1) : 'C')) : 'C'}">C</div>
+                        <div class="job-info">
+                            <h4 th:text="${app.job.title}" style="font-size: 0.95rem; margin-bottom: 0.15rem;">Title</h4>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary);" th:text="${app.job.employer.company != null ? app.job.employer.company : app.job.employer.fullName}">Company</p>
+                        </div>
+                        <div class="badge" th:classappend="${app.status.name() == 'APPLIED' ? 'match-mid' : (app.status.name() == 'SHORTLISTED' ? 'match-high' : 'match-low')}" style="padding: 0.35rem 0.75rem; font-size: 0.7rem;" th:text="${app.status.displayName}">Status</div>
+                    </div>
+                    <div style="text-align: center; margin-top: 1.5rem;">
+                        <a th:href="@{/student/my-applications}" style="font-size: 0.85rem; color: var(--accent); font-weight: 600;">View All Applications →</a>
+                    </div>
+                </div>
+            </div>
         </div>
-    </main>
+
+        <!-- Sidebar -->
+        <aside>
+            <!-- Profile Score -->
+            <div class="card fade-up" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+                <h3 style="font-size: 1rem; margin-bottom: 1.25rem;">Profile Strength</h3>
+                <div style="display: flex; align-items: center; justify-content: center; position: relative; width: 120px; height: 120px; margin: 0 auto 1.5rem;">
+                    <svg viewBox="0 0 36 36" style="width: 100%; height: 100%; transform: rotate(-90deg);">
+                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--border)" stroke-width="3" />
+                        <path th:attr="stroke-dasharray=${completionScore + ', 100'}" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
+                    </svg>
+                    <div style="position: absolute; font-size: 1.5rem; font-weight: 800;" th:text="${completionScore + '%'}">70%</div>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); text-align: center; margin-bottom: 1.5rem;">Complete your profile to get 2x more visibility from employers.</p>
+                <a th:href="@{/student/profile}" class="btn btn-outline" style="width: 100%; text-align: center;">Update Profile</a>
+            </div>
+
+            <!-- Upcoming Interviews -->
+            <div class="card fade-up" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+                <h3 style="font-size: 1rem; margin-bottom: 1.25rem;">Upcoming Interviews</h3>
+                <div th:if="${upcomingInterviews == null or upcomingInterviews.isEmpty()}" style="text-align: center; padding: 1.5rem; color: var(--text-muted); font-size: 0.85rem;">
+                    No interviews scheduled.
+                </div>
+                <div th:each="i : ${upcomingInterviews}" style="background: var(--bg-secondary); padding: 1rem; border-radius: 12px; margin-bottom: 1rem;">
+                    <h4 style="font-size: 0.9rem; margin-bottom: 0.25rem;" th:text="${i.application.job.title}">Job Title</h4>
+                    <div style="font-size: 0.75rem; color: var(--accent); font-weight: 600; margin-bottom: 0.75rem;" th:text="${#temporals.format(i.scheduledAt,'MMM dd, HH:mm')}">Time</div>
+                    <a th:if="${i.meetingLink}" th:href="${i.meetingLink}" target="_blank" class="btn btn-primary" style="width: 100%; padding: 0.4rem; font-size: 0.75rem;">Join Call</a>
+                </div>
+            </div>
+
+            <!-- Recently Viewed -->
+            <div class="card fade-up" style="padding: 1.5rem;">
+                <h3 style="font-size: 1rem; margin-bottom: 1.25rem;">Recently Viewed</h3>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <a th:each="rj : ${recentlyViewedJobs}" th:href="@{/student/job/{id}(id=${rj.id})}" style="display: flex; gap: 0.75rem; align-items: center; text-decoration: none;">
+                        <div class="company-logo" style="width: 35px; height: 35px; font-size: 0.9rem;" th:text="${#strings.substring(rj.employer.company != null ? rj.employer.company : rj.employer.fullName, 0, 1)}">C</div>
+                        <div style="flex: 1; min-width: 0;">
+                            <h4 style="font-size: 0.85rem; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" th:text="${rj.title}">Title</h4>
+                            <p style="font-size: 0.7rem; color: var(--text-muted);" th:text="${rj.employer.company != null ? rj.employer.company : rj.employer.fullName}">Company</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </aside>
+    </div>
 </div>
-<script th:src="@{/js/app.js}"></script>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
+

@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.List;
 import java.util.Optional;
@@ -23,17 +24,20 @@ public class UserService {
     private final NotificationService notificationService;
     private final ActivityLogService activityLogService;
     private final ResumeParserService resumeParserService;
+    private final EmailService emailService;
 
     public UserService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        NotificationService notificationService,
                        ActivityLogService activityLogService,
-                       ResumeParserService resumeParserService) {
+                       ResumeParserService resumeParserService,
+                       EmailService emailService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.notificationService = notificationService;
         this.activityLogService = activityLogService;
         this.resumeParserService = resumeParserService;
+        this.emailService = emailService;
     }
 
     public User registerUser(RegisterDTO dto) {
@@ -91,6 +95,7 @@ public class UserService {
         user.setExperience(dto.getExperience());
         user.setEducation(dto.getEducation());
         user.setCompany(dto.getCompany());
+        user.setLinkedinUrl(dto.getLinkedinUrl());
 
         activityLogService.log("PROFILE_UPDATED", "Profile updated for: " + user.getEmail(), user);
         return userRepository.save(user);
@@ -202,6 +207,14 @@ public class UserService {
         return userRepository.findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(query, query);
     }
 
+    public List<User> findAllStudents() {
+        return userRepository.findByRole(Role.STUDENT);
+    }
+
+    public List<User> searchStudents(String query) {
+        return userRepository.findByRoleAndFullNameContainingIgnoreCase(Role.STUDENT, query);
+    }
+
     public int calculateProfileCompletionScore(User user) {
         int score = 0;
         int totalFields = 7;
@@ -215,6 +228,44 @@ public class UserService {
         if (user.getResumePath() != null && !user.getResumePath().isBlank()) score++;
 
         return (score * 100) / totalFields;
+    }
+
+    public void generateAndSendOtp(String email) {
+        User user = findByEmail(email);
+        String otp = String.format("%06d", new java.util.Random().nextInt(1000000));
+        user.setOtpCode(otp);
+        user.setOtpExpiry(LocalDateTime.now().plusMinutes(10));
+        userRepository.save(user);
+
+        notificationService.createNotification(
+                "Security Alert: Your Login OTP",
+                "Your one-time password for NexHire login is: " + otp + ". This code expires in 10 minutes.",
+                user
+        );
+        
+        // Send via real email
+        emailService.sendSimpleMessage(
+            user.getEmail(),
+            "NexHire Security: Your OTP Verification Code",
+            "Hello " + user.getFullName() + ",\n\n" +
+            "Your one-time password for NexHire login is: " + otp + "\n\n" +
+            "This code will expire in 10 minutes. If you did not request this, please change your password immediately.\n\n" +
+            "Best regards,\nTeam NexHire"
+        );
+        
+        System.out.println("OTP sent to " + email + ": " + otp);
+    }
+
+    public boolean verifyOtp(String email, String otp) {
+        User user = findByEmail(email);
+        if (user.getOtpCode() != null && user.getOtpCode().equals(otp) && 
+            user.getOtpExpiry() != null && user.getOtpExpiry().isAfter(LocalDateTime.now())) {
+            user.setOtpCode(null);
+            user.setOtpExpiry(null);
+            userRepository.save(user);
+            return true;
+        }
+        return false;
     }
 
     public void verifyEmail(String token) {

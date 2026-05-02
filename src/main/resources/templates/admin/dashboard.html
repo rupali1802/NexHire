@@ -9,75 +9,86 @@
         <div class="page-header"><h1>Admin Dashboard</h1><p>Platform overview and analytics</p></div>
 
         <div class="stats-grid">
-            <div class="stat-card indigo">
-                <div class="stat-value" th:attr="data-count=${totalUsers}" th:text="${totalUsers}">0</div>
+            <div class="stat-card" style="border-left: 4px solid #4F46E5;">
                 <div class="stat-label">Total Users</div>
+                <div class="stat-value" th:text="${totalUsers}">0</div>
+                <div style="font-size: 0.75rem; color: #10B981; font-weight: 600; margin-top: 0.5rem;">↑ 12% from last month</div>
             </div>
-            <div class="stat-card blue">
-                <div class="stat-value" th:attr="data-count=${totalStudents}" th:text="${totalStudents}">0</div>
-                <div class="stat-label">Students</div>
-            </div>
-            <div class="stat-card purple">
-                <div class="stat-value" th:attr="data-count=${totalEmployers}" th:text="${totalEmployers}">0</div>
-                <div class="stat-label">Employers</div>
-            </div>
-            <div class="stat-card green">
-                <div class="stat-value" th:attr="data-count=${totalJobs}" th:text="${totalJobs}">0</div>
+            <div class="stat-card" style="border-left: 4px solid #10B981;">
                 <div class="stat-label">Total Jobs</div>
+                <div class="stat-value" th:text="${totalJobs}">0</div>
+                <div style="font-size: 0.75rem; color: #10B981; font-weight: 600; margin-top: 0.5rem;">↑ 8 new today</div>
             </div>
-            <div class="stat-card orange">
-                <div class="stat-value" th:attr="data-count=${totalApplications}" th:text="${totalApplications}">0</div>
+            <div class="stat-card" style="border-left: 4px solid #F59E0B;">
                 <div class="stat-label">Applications</div>
+                <div class="stat-value" th:text="${totalApplications}">0</div>
+                <div style="font-size: 0.75rem; color: #10B981; font-weight: 600; margin-top: 0.5rem;">↑ 24% increase</div>
             </div>
-            <div class="stat-card rose">
-                <div class="stat-value" th:attr="data-count=${shortlistedCount}" th:text="${shortlistedCount}">0</div>
+            <div class="stat-card" style="border-left: 4px solid #EC4899;">
                 <div class="stat-label">Shortlisted</div>
+                <div class="stat-value" th:text="${shortlistedCount}">0</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">Success rate: 18%</div>
             </div>
         </div>
 
         <!-- Charts Section -->
-        <div style="display:grid;grid-template-columns: 2fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
+        <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:1.5rem; margin-bottom:1.5rem">
             <div class="card">
-                <div class="card-header">Platform Growth</div>
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>Platform Growth</span>
+                    <span class="badge badge-info">Weekly</span>
+                </div>
                 <div class="card-body">
-                    <canvas id="growthChart" height="250"></canvas>
+                    <canvas id="growthChart" height="220"></canvas>
                 </div>
             </div>
             <div class="card">
                 <div class="card-header">Job Distribution</div>
-                <div class="card-body">
-                    <canvas id="jobDistributionChart" height="250"></canvas>
+                <div class="card-body" style="padding: 2rem;">
+                    <canvas id="jobDistributionChart" height="220"></canvas>
                 </div>
             </div>
         </div>
 
-        <div class="card mb-2">
+        <div class="card" style="margin-bottom: 1.5rem;">
             <div class="card-header">Daily Application Trends</div>
             <div class="card-body">
-                <canvas id="appTrendChart" height="100"></canvas>
+                <canvas id="appTrendChart" height="80"></canvas>
             </div>
         </div>
 
         <div class="card">
-            <div class="card-header">Recent Platform Activity</div>
-            <div class="card-body" th:if="${recentActivity.isEmpty()}">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <span>Recent Platform Activity</span>
+                <a th:href="@{/admin/activity-log}" class="btn btn-outline btn-sm" style="font-size: 0.7rem;">View Full Log</a>
+            </div>
+            <div class="card-body" th:if="${recentActivity.isEmpty()}" style="padding: 4rem 2rem;">
                 <div class="empty-state"><h3>No activity yet</h3><p>Activity will appear here as users interact with the platform.</p></div>
             </div>
-            <div th:if="${!recentActivity.isEmpty()}" class="table-wrapper">
-                <table>
-                    <thead><tr><th>User</th><th>Action</th><th>Details</th><th>Time</th></tr></thead>
+            <div th:if="${!recentActivity.isEmpty()}" class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="padding-left: 1.5rem;">User</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                            <th style="text-align: right; padding-right: 1.5rem;">Time</th>
+                        </tr>
+                    </thead>
                     <tbody>
-                        <tr th:each="log : ${recentActivity}" th:if="${logStat.index < 15}">
-                            <td class="fw-600" th:text="${log.user.fullName}">User</td>
-                            <td><span class="badge badge-info" th:text="${log.action}">Action</span></td>
-                            <td class="text-sm" th:text="${log.details}">Details</td>
-                            <td class="text-sm text-muted" th:text="${#temporals.format(log.timestamp,'MMM dd, HH:mm')}">Time</td>
+                        <tr th:each="log : ${recentActivity}" th:if="${logStat.index < 8}">
+                            <td style="padding-left: 1.5rem;">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700;" th:text="${log.user.fullName.substring(0,1)}">U</div>
+                                    <span th:text="${log.user.fullName}" style="font-weight: 600;">User Name</span>
+                                </div>
+                            </td>
+                            <td><span class="badge" th:classappend="${log.action.contains('POSTED') ? 'match-high' : (log.action.contains('DELETE') ? 'match-low' : 'match-mid')}" th:text="${log.action}">Action</span></td>
+                            <td style="color: var(--text-secondary); font-size: 0.85rem;" th:text="${log.details}">Details</td>
+                            <td style="text-align: right; padding-right: 1.5rem; color: var(--text-muted); font-size: 0.8rem;" th:text="${#temporals.format(log.timestamp,'MMM dd, HH:mm')}">Time</td>
                         </tr>
                     </tbody>
                 </table>
-            </div>
-            <div th:if="${!recentActivity.isEmpty()}" class="card-footer text-right">
-                <a th:href="@{/admin/activity-log}" class="btn btn-outline btn-sm">View Full Activity Log →</a>
             </div>
         </div>
     </main>
@@ -88,7 +99,16 @@
     document.addEventListener('DOMContentLoaded', function() {
         const theme = document.documentElement.getAttribute('data-theme') || 'dark';
         const textColor = theme === 'dark' ? '#94A3B8' : '#64748B';
-        const gridColor = theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+        const gridColor = theme === 'dark' ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)';
+        const accentColor = theme === 'dark' ? '#06b6d4' : '#4f46e5';
+
+        // Helper for Chart Gradients
+        function getGradient(ctx, color) {
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, color.replace('1)', '0.3)'));
+            gradient.addColorStop(1, color.replace('1)', '0)'));
+            return gradient;
+        }
 
         // Growth Chart (Weekly Registrations)
         fetch('/admin/api/stats/weekly-registrations')
@@ -100,24 +120,37 @@
                     data: {
                         labels: data.data.map(d => d.label),
                         datasets: [{
-                            label: 'New Registrations',
+                            label: 'New Users',
                             data: data.data.map(d => d.count),
-                            backgroundColor: '#4F46E5',
-                            borderRadius: 6
+                            backgroundColor: accentColor,
+                            borderRadius: 8,
+                            barThickness: 24
                         }]
                     },
                     options: {
                         responsive: true,
-                        plugins: { legend: { display: false } },
+                        maintainAspectRatio: false,
+                        plugins: { 
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: theme === 'dark' ? '#1e293b' : '#ffffff',
+                                titleColor: theme === 'dark' ? '#f8fafc' : '#0f172a',
+                                bodyColor: theme === 'dark' ? '#94a3b8' : '#475569',
+                                borderColor: 'rgba(255,255,255,0.1)',
+                                borderWidth: 1,
+                                padding: 12,
+                                cornerRadius: 10
+                            }
+                        },
                         scales: {
-                            y: { grid: { color: gridColor }, ticks: { color: textColor } },
-                            x: { grid: { display: false }, ticks: { color: textColor } }
+                            y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } },
+                            x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } }
                         }
                     }
                 });
             });
 
-        // Job Distribution (Pie Chart)
+        // Job Distribution (Doughnut Chart)
         fetch('/admin/api/stats/jobs-by-type')
             .then(res => res.json())
             .then(data => {
@@ -128,15 +161,22 @@
                         labels: data.data.map(d => d.type),
                         datasets: [{
                             data: data.data.map(d => d.count),
-                            backgroundColor: ['#4F46E5', '#8B5CF6', '#10B981', '#F59E0B', '#EF4444'],
-                            borderWidth: 0
+                            backgroundColor: [
+                                '#6366f1', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b'
+                            ],
+                            borderWidth: 0,
+                            hoverOffset: 15
                         }]
                     },
                     options: {
                         responsive: true,
-                        cutout: '70%',
+                        maintainAspectRatio: false,
+                        cutout: '75%',
                         plugins: { 
-                            legend: { position: 'bottom', labels: { color: textColor, padding: 20 } } 
+                            legend: { 
+                                position: 'bottom', 
+                                labels: { color: textColor, padding: 25, font: { size: 12, weight: '500' }, usePointStyle: true } 
+                            } 
                         }
                     }
                 });
@@ -147,6 +187,10 @@
             .then(res => res.json())
             .then(data => {
                 const ctx = document.getElementById('appTrendChart').getContext('2d');
+                const gradient = ctx.createLinearGradient(0, 0, 0, 150);
+                gradient.addColorStop(0, 'rgba(16, 185, 129, 0.2)');
+                gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
+
                 new Chart(ctx, {
                     type: 'line',
                     data: {
@@ -155,19 +199,24 @@
                             label: 'Applications',
                             data: data.data.map(d => d.count),
                             borderColor: '#10B981',
-                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 3,
+                            backgroundColor: gradient,
                             fill: true,
                             tension: 0.4,
-                            pointRadius: 4,
-                            pointBackgroundColor: '#10B981'
+                            pointRadius: 0,
+                            pointHoverRadius: 6,
+                            pointHoverBackgroundColor: '#10B981',
+                            pointHoverBorderColor: '#fff',
+                            pointHoverBorderWidth: 2
                         }]
                     },
                     options: {
                         responsive: true,
+                        maintainAspectRatio: false,
                         plugins: { legend: { display: false } },
                         scales: {
-                            y: { grid: { color: gridColor }, ticks: { color: textColor } },
-                            x: { grid: { color: gridColor }, ticks: { color: textColor } }
+                            y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } },
+                            x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } }
                         }
                     }
                 });

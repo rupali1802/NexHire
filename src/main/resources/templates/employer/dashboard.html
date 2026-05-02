@@ -1,122 +1,151 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/header :: head('Employer Dashboard')}"></head>
-<body>
+<body style="background: var(--bg-secondary);">
 <nav th:replace="~{fragments/header :: navbar}"></nav>
-<div class="app-layout">
-    <aside th:replace="~{fragments/sidebar :: employer-sidebar}"></aside>
-    <main class="main-content">
-        <div class="page-header"><h1>Employer Dashboard</h1>
-            <p>Welcome back, <span th:text="${user.fullName}">Employer</span></p></div>
-        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
 
-        <div class="stats-grid">
-            <div class="stat-card indigo">
-                <div class="stat-value" th:attr="data-count=${totalJobs}" th:text="${totalJobs}">0</div>
-                <div class="stat-label">Posted Jobs</div>
+<div class="container section" style="padding-top: 2rem;">
+    <div class="fade-up" style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem;">
+        <div>
+            <h1 style="font-size: 2.25rem; margin-bottom: 0.5rem;">Recruiter <span class="highlight">Command Center</span></h1>
+            <p style="color: var(--text-secondary);">Manage your hiring pipeline and talent acquisition.</p>
+        </div>
+        <a th:href="@{/employer/post-job}" class="btn btn-primary" style="padding: 0.75rem 2rem;">+ Post New Job</a>
+    </div>
+
+    <!-- Stats Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+        <div class="card fade-up" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+            <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(79, 70, 229, 0.1); color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">💼</div>
+            <div>
+                <div class="count-up" style="font-size: 1.5rem; font-weight: 800;" th:text="${totalJobs}">0</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Active Jobs</div>
             </div>
-            <div class="stat-card blue">
-                <div class="stat-value" th:attr="data-count=${totalApplications}" th:text="${totalApplications}">0</div>
-                <div class="stat-label">Total Applications</div>
+        </div>
+        <div class="card fade-up" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+            <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(59, 130, 246, 0.1); color: #3b82f6; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">👥</div>
+            <div>
+                <div class="count-up" style="font-size: 1.5rem; font-weight: 800;" th:text="${totalApplications}">0</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Applications</div>
             </div>
-            <div class="stat-card green">
-                <div class="stat-value" th:attr="data-count=${shortlistedCount}" th:text="${shortlistedCount}">0</div>
-                <div class="stat-label">Shortlisted Candidates</div>
+        </div>
+        <div class="card fade-up" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+            <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">✨</div>
+            <div>
+                <div class="count-up" style="font-size: 1.5rem; font-weight: 800;" th:text="${shortlistedCount}">0</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Shortlisted</div>
             </div>
-            <div class="stat-card orange">
-                <div class="stat-value" th:attr="data-count=${pendingCount}" th:text="${pendingCount}">0</div>
-                <div class="stat-label">Pending Review</div>
+        </div>
+        <div class="card fade-up" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+            <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(245, 158, 11, 0.1); color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">🔍</div>
+            <div>
+                <div class="count-up" style="font-size: 1.5rem; font-weight: 800;" th:text="${pendingCount}">0</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Pending</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+        <!-- Analytics -->
+        <div class="card fade-up" style="padding: 2rem;">
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Hiring Funnel</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 2rem;">Candidate progression across all job postings.</p>
+            <div style="height: 300px;">
+                <canvas id="employerFunnelChart"></canvas>
             </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
-            <div class="card">
-                <div class="card-header">Application Funnel Analysis</div>
-                <div class="card-body">
-                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">Track the candidate progression across your active job postings.</p>
-                    <canvas id="employerFunnelChart" height="250"></canvas>
-                    <script th:inline="javascript">
-                        window.employerStats = {
-                            views: /*[[${totalViews}]]*/ 0,
-                            applied: /*[[${pendingCount}]]*/ 0,
-                            review: /*[[${reviewCount}]]*/ 0,
-                            shortlisted: /*[[${shortlistedCount}]]*/ 0,
-                            rejected: /*[[${rejectedCount}]]*/ 0
-                        };
-                    </script>
+        <!-- Recent Jobs -->
+        <div class="card fade-up" style="padding: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h3 style="font-size: 1.25rem;">Active Postings</h3>
+                <a th:href="@{/employer/my-jobs}" style="font-size: 0.85rem; color: var(--accent); font-weight: 600;">Manage All</a>
+            </div>
+            <div th:if="${recentJobs.isEmpty()}" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                No jobs posted yet.
+            </div>
+            <div th:each="job : ${recentJobs}" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--border);">
+                <div>
+                    <h4 th:text="${job.title}" style="font-size: 0.95rem; margin-bottom: 0.15rem;">Title</h4>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary);" th:text="${job.jobType.displayName}">Full-Time</p>
                 </div>
-            </div>
-            <div class="card">
-                <div class="card-header">Recent Job Postings
-                    <a th:href="@{/employer/post-job}" class="btn btn-primary btn-sm">+ New Job</a></div>
-                <div class="card-body" th:if="${recentJobs.isEmpty()}">
-                    <div class="empty-state"><h3>No jobs posted yet</h3><p>Post your first job to start receiving applications.</p></div></div>
-                <div th:if="${!recentJobs.isEmpty()}" class="table-wrapper">
-                    <table><thead><tr><th>Title</th><th>Type</th><th>Status</th></tr></thead>
-                        <tbody><tr th:each="job : ${recentJobs}">
-                            <td class="fw-600" th:text="${job.title}">Title</td>
-                            <td><span class="badge badge-primary" th:text="${job.jobType.displayName}">Type</span></td>
-                            <td><span class="badge" th:classappend="${job.active ? 'badge-success' : 'badge-danger'}" th:text="${job.active ? 'Active' : 'Inactive'}">Status</span></td>
-                        </tr></tbody></table></div>
-            </div>
-            <div class="card">
-                <div class="card-header">Recent Applications</div>
-                <div class="card-body" th:if="${recentApplications.isEmpty()}">
-                    <div class="empty-state"><h3>No applications yet</h3><p>Applications will appear here once candidates apply.</p></div></div>
-                <div th:if="${!recentApplications.isEmpty()}" class="table-wrapper">
-                    <table><thead><tr><th>Candidate</th><th>Job</th><th>Status</th></tr></thead>
-                        <tbody><tr th:each="app : ${recentApplications}">
-                            <td th:text="${app.user.fullName}">Name</td>
-                            <td th:text="${app.job.title}">Job</td>
-                            <td><span class="badge"
-                                th:classappend="${app.status.name() == 'APPLIED'} ? 'badge-info' : (${app.status.name() == 'UNDER_REVIEW'} ? 'badge-warning' : (${app.status.name() == 'SHORTLISTED'} ? 'badge-success' : 'badge-danger'))"
-                                th:text="${app.status.displayName}">St</span></td>
-                        </tr></tbody></table></div>
+                <div class="badge" th:classappend="${job.active ? 'match-high' : 'match-low'}" th:text="${job.active ? 'Active' : 'Closed'}">Status</div>
             </div>
         </div>
-    </main>
+    </div>
+
+    <div class="card fade-up" style="padding: 2rem;">
+        <h3 style="font-size: 1.25rem; margin-bottom: 2rem;">Latest Applications</h3>
+        <div th:if="${recentApplications.isEmpty()}" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+            No applications received yet.
+        </div>
+        <div th:if="${!recentApplications.isEmpty()}" style="display: grid; gap: 1rem;">
+            <div th:each="app : ${recentApplications}" style="display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem; background: var(--bg-secondary); border-radius: 15px;">
+                <div style="width: 45px; height: 45px; border-radius: 12px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem;" th:text="${app.user != null and !app.user.fullName.isEmpty() ? app.user.fullName.substring(0,1).toUpperCase() : 'U'}">U</div>
+                <div style="flex: 1;">
+                    <h4 th:text="${app.user.fullName}" style="font-size: 1rem; margin-bottom: 0.25rem;">Candidate Name</h4>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary);">Applied for <span style="color: var(--text-primary); font-weight: 600;" th:text="${app.job.title}">Job Title</span></p>
+                </div>
+                <div style="text-align: right;">
+                    <div class="badge" th:classappend="${app.status.name() == 'APPLIED' ? 'match-mid' : (app.status.name() == 'SHORTLISTED' ? 'match-high' : 'match-low')}" style="margin-bottom: 0.5rem;" th:text="${app.status.displayName}">Status</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="${#temporals.format(app.appliedAt,'MMM dd')}">Date</div>
+                </div>
+                <a th:href="@{/employer/job/{id}/applicants(id=${app.job.id})}" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.8rem;">Review</a>
+            </div>
+        </div>
+    </div>
 </div>
-<script th:src="@{/js/app.js}"></script>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script th:inline="javascript">
+    window.employerStats = {
+        views: /*[[${totalViews}]]*/ 1500,
+        applied: /*[[${totalApplications}]]*/ 450,
+        review: /*[[${reviewCount}]]*/ 120,
+        shortlisted: /*[[${shortlistedCount}]]*/ 45,
+        rejected: /*[[${rejectedCount}]]*/ 80
+    };
+</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const theme = document.documentElement.getAttribute('data-theme') || 'dark';
-        const textColor = theme === 'dark' ? '#94A3B8' : '#64748B';
-
         const ctx = document.getElementById('employerFunnelChart').getContext('2d');
         const stats = window.employerStats;
         
         new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['Total Views', 'Applied', 'In Review', 'Shortlisted', 'Rejected'],
+                labels: ['Views', 'Applied', 'Review', 'Shortlisted', 'Rejected'],
                 datasets: [{
-                    label: 'Candidates',
+                    label: 'Count',
                     data: [stats.views, stats.applied, stats.review, stats.shortlisted, stats.rejected],
                     backgroundColor: [
-                        '#6366F1', // Views (Indigo)
-                        '#3B82F6', // Applied (Blue)
-                        '#F59E0B', // Review (Orange)
-                        '#10B981', // Shortlisted (Green)
-                        '#EF4444'  // Rejected (Red)
+                        'rgba(99, 102, 241, 0.8)',
+                        'rgba(59, 130, 246, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(239, 68, 68, 0.8)'
                     ],
-                    borderRadius: 6
+                    borderRadius: 8,
+                    barThickness: 30
                 }]
             },
             options: {
-                indexAxis: 'y', // Makes it a horizontal bar chart (funnel-like)
+                indexAxis: 'y',
                 responsive: true,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: { display: false }
                 },
                 scales: {
                     x: {
                         grid: { display: false },
-                        ticks: { color: textColor }
+                        ticks: { color: 'rgba(148, 163, 184, 0.5)' }
                     },
                     y: {
-                        grid: { color: theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' },
-                        ticks: { color: textColor }
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                        ticks: { color: '#94A3B8', font: { weight: '600' } }
                     }
                 }
             }
@@ -125,3 +154,4 @@
 </script>
 </body>
 </html>
+

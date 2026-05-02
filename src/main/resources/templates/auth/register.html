@@ -2,59 +2,117 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/header :: head('Register')}"></head>
 <body>
-<div class="auth-wrapper">
-    <div class="auth-card" style="max-width:520px">
-        <h2>Create Account</h2>
-        <p class="subtitle">Join NexHire and start your journey</p>
-        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
-        <form th:action="@{/auth/register}" th:object="${registerDTO}" method="post">
-            <div class="form-group">
-                <label class="form-label">Full Name</label>
-                <input type="text" th:field="*{fullName}" class="form-control" placeholder="John Doe">
-                <div th:if="${#fields.hasErrors('fullName')}" class="form-error" th:errors="*{fullName}"></div>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Email Address</label>
-                <input type="email" th:field="*{email}" class="form-control" placeholder="you@example.com">
-                <div th:if="${#fields.hasErrors('email')}" class="form-error" th:errors="*{email}"></div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label">Password</label>
-                    <input type="password" th:field="*{password}" class="form-control" placeholder="Min 6 characters">
-                    <div th:if="${#fields.hasErrors('password')}" class="form-error" th:errors="*{password}"></div>
+<div class="auth-page">
+    <div class="auth-decoration">
+        <a th:href="@{/}" class="brand" style="margin-bottom: 4rem;">
+            <div class="brand-icon"></div>
+            <span style="color:#fff">NexHire</span>
+        </a>
+        <h1 style="font-size: 3.5rem; line-height: 1.1; margin-bottom: 2rem;">Start Your <span class="highlight">Professional</span> Journey Today.</h1>
+        <p style="font-size: 1.1rem; opacity: 0.8; max-width: 400px; margin-bottom: 3rem;">Join a community of 50,000+ professionals and top companies. Build your profile and get matched with dream roles.</p>
+        
+        <div class="hero-stats" style="margin-top: auto;">
+            <div class="stat-item" style="color:#fff"><span style="color:var(--accent)">✓</span> AI Matching</div>
+            <div class="stat-item" style="color:#fff"><span style="color:var(--accent)">✓</span> Instant Alerts</div>
+        </div>
+    </div>
+    
+    <div class="auth-form-container">
+        <div class="auth-form-card fade-up visible">
+            <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Create Account</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Join the NexHire network.</p>
+            
+            <form th:action="@{/auth/register}" th:object="${registerDTO}" method="post">
+                <div th:if="${errorMessage}" class="alert" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem; font-size: 0.9rem;" th:text="${errorMessage}"></div>
+
+                <!-- Role Selector Tabs -->
+                <div style="background: var(--surface); padding: 0.25rem; border-radius: var(--radius-pill); display: flex; margin-bottom: 2rem; border: 1px solid var(--border);">
+                    <label style="flex: 1; text-align: center; padding: 0.75rem; border-radius: var(--radius-pill); cursor: pointer; transition: var(--transition);" id="studentLabel" class="active-tab">
+                        <input type="radio" th:field="*{role}" value="STUDENT" style="display: none;" onchange="toggleRole('STUDENT')">
+                        <span style="font-weight: 600; font-size: 0.9rem;">Job Seeker</span>
+                    </label>
+                    <label style="flex: 1; text-align: center; padding: 0.75rem; border-radius: var(--radius-pill); cursor: pointer; transition: var(--transition);" id="employerLabel">
+                        <input type="radio" th:field="*{role}" value="EMPLOYER" style="display: none;" onchange="toggleRole('EMPLOYER')">
+                        <span style="font-weight: 600; font-size: 0.9rem;">Employer</span>
+                    </label>
                 </div>
-                <div class="form-group">
-                    <label class="form-label">Confirm Password</label>
-                    <input type="password" th:field="*{confirmPassword}" class="form-control" placeholder="Repeat password">
-                    <div th:if="${#fields.hasErrors('confirmPassword')}" class="form-error" th:errors="*{confirmPassword}"></div>
+                <div th:if="${#fields.hasErrors('role')}" class="alert" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; padding: 0.5rem; border-radius: 5px; margin-bottom: 1rem; font-size: 0.8rem;" th:errors="*{role}"></div>
+
+                <div class="input-group">
+                    <label th:for="fullName">Full Name</label>
+                    <input type="text" th:field="*{fullName}" placeholder="John Doe" required>
+                    <div th:if="${#fields.hasErrors('fullName')}" style="color: #ef4444; font-size: 0.75rem; margin-top: 0.25rem;" th:errors="*{fullName}"></div>
                 </div>
+
+                <div class="input-group">
+                    <label th:for="email">Email Address</label>
+                    <input type="email" th:field="*{email}" placeholder="john@example.com" required>
+                    <div th:if="${#fields.hasErrors('email')}" style="color: #ef4444; font-size: 0.75rem; margin-top: 0.25rem;" th:errors="*{email}"></div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="input-group">
+                        <label th:for="password">Password</label>
+                        <input type="password" th:field="*{password}" placeholder="••••••••" required>
+                        <div th:if="${#fields.hasErrors('password')}" style="color: #ef4444; font-size: 0.75rem; margin-top: 0.25rem;" th:errors="*{password}"></div>
+                    </div>
+                    <div class="input-group">
+                        <label th:for="confirmPassword">Confirm</label>
+                        <input type="password" th:field="*{confirmPassword}" placeholder="••••••••" required>
+                        <div th:if="${#fields.hasErrors('confirmPassword')}" style="color: #ef4444; font-size: 0.75rem; margin-top: 0.25rem;" th:errors="*{confirmPassword}"></div>
+                    </div>
+                </div>
+
+                <div class="input-group" id="companyField" style="display: none;">
+                    <label th:for="company">Company Name</label>
+                    <input type="text" th:field="*{company}" placeholder="e.g. Acme Corp">
+                    <div th:if="${#fields.hasErrors('company')}" style="color: #ef4444; font-size: 0.75rem; margin-top: 0.25rem;" th:errors="*{company}"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; margin-top: 1rem;">Create My Account</button>
+            </form>
+
+            <div style="text-align: center; margin-top: 2rem; font-size: 0.9rem; color: var(--text-secondary);">
+                Already have an account? <a th:href="@{/auth/login}" style="color: var(--accent); font-weight: 600;">Sign in</a>
             </div>
-            <div class="form-group">
-                <label class="form-label">Phone (optional)</label>
-                <input type="text" th:field="*{phone}" class="form-control" placeholder="+91 98765 43210">
+            
+            <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.8rem;">
+                Join 1200+ students already hired.
             </div>
-            <div class="form-group">
-                <label class="form-label">I am a</label>
-                <select th:field="*{role}" class="form-control">
-                    <option value="">— Select Role —</option>
-                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r.name() == 'STUDENT' ? 'Job Seeker (Student)' : 'Employer'}"></option>
-                </select>
-                <div th:if="${#fields.hasErrors('role')}" class="form-error" th:errors="*{role}"></div>
-            </div>
-            <div class="form-group" id="companyField" style="display:none">
-                <label class="form-label">Company Name</label>
-                <input type="text" th:field="*{company}" class="form-control" placeholder="Your Company">
-            </div>
-            <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
-        </form>
-        <div class="auth-footer">Already have an account? <a th:href="@{/auth/login}">Sign in</a></div>
+        </div>
     </div>
 </div>
+
+<style>
+    .active-tab {
+        background: var(--accent) !important;
+        color: #fff !important;
+    }
+</style>
+
 <script>
-    document.querySelector('[name="role"]').addEventListener('change', function() {
-        document.getElementById('companyField').style.display = this.value === 'EMPLOYER' ? 'block' : 'none';
-    });
+    function toggleRole(role) {
+        const studentLabel = document.getElementById('studentLabel');
+        const employerLabel = document.getElementById('employerLabel');
+        const companyField = document.getElementById('companyField');
+        
+        if (role === 'STUDENT') {
+            studentLabel.classList.add('active-tab');
+            employerLabel.classList.remove('active-tab');
+            companyField.style.display = 'none';
+        } else {
+            studentLabel.classList.remove('active-tab');
+            employerLabel.classList.add('active-tab');
+            companyField.style.display = 'block';
+        }
+    }
+    
+    // Set initial state
+    window.onload = () => {
+        const selectedRole = document.querySelector('input[name="role"]:checked');
+        if (selectedRole) toggleRole(selectedRole.value);
+    };
 </script>
 </body>
 </html>
+

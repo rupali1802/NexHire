@@ -35,6 +35,9 @@ public class Application {
     @JoinColumn(name = "job_id", nullable = false)
     private Job job;
 
+    @Column(length = 500)
+    private String attachmentPath;
+
     @PrePersist
     protected void onCreate() {
         this.appliedAt = LocalDateTime.now();
@@ -73,4 +76,7 @@ public class Application {
 
     public Job getJob() { return job; }
     public void setJob(Job job) { this.job = job; }
+
+    public String getAttachmentPath() { return attachmentPath; }
+    public void setAttachmentPath(String attachmentPath) { this.attachmentPath = attachmentPath; }
 }

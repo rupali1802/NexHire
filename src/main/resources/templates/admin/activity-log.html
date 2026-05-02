@@ -8,19 +8,38 @@
     <main class="main-content">
         <div class="page-header"><h1>Activity Log</h1><p>Track all actions performed on the platform</p></div>
         <div th:if="${activities.isEmpty()}" class="empty-state"><h3>No activity recorded</h3><p>User actions will be logged here automatically.</p></div>
-        <div th:if="${!activities.isEmpty()}" class="table-wrapper">
-            <table>
-                <thead><tr><th>User</th><th>Role</th><th>Action</th><th>Details</th><th>Timestamp</th></tr></thead>
-                <tbody>
-                    <tr th:each="log : ${activities}">
-                        <td class="fw-600" th:text="${log.user.fullName}">User</td>
-                        <td><span class="badge" th:classappend="${log.user.role.name() == 'ADMIN'} ? 'badge-danger' : (${log.user.role.name() == 'EMPLOYER'} ? 'badge-warning' : 'badge-info')" th:text="${log.user.role}">Role</span></td>
-                        <td><span class="badge badge-secondary" th:text="${log.action}">Action</span></td>
-                        <td class="text-sm" th:text="${log.details}">Details</td>
-                        <td class="text-sm text-muted" th:text="${#temporals.format(log.timestamp,'MMM dd, yyyy HH:mm')}">Time</td>
-                    </tr>
-                </tbody>
-            </table>
+        <div class="card" style="padding: 0;">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="padding-left: 2rem; width: 15%;">User</th>
+                            <th style="width: 10%;">Role</th>
+                            <th style="width: 20%;">Action</th>
+                            <th style="width: 40%;">Details</th>
+                            <th style="text-align: right; padding-right: 2rem; width: 15%;">Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="log : ${activities}">
+                            <td style="padding-left: 2rem;">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--accent-glow); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800;" th:text="${log.user.fullName.substring(0,1)}">U</div>
+                                    <span th:text="${log.user.fullName}" style="font-weight: 600;">User</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${log.user.role.name() == 'ADMIN'} ? 'match-high' : (${log.user.role.name() == 'EMPLOYER'} ? 'match-mid' : 'badge-outline')" th:text="${log.user.role}">Role</span>
+                            </td>
+                            <td>
+                                <span class="badge badge-info" style="text-transform: lowercase; font-weight: 700;" th:text="${log.action.replace('_',' ')}">Action</span>
+                            </td>
+                            <td style="color: var(--text-secondary); font-size: 0.85rem;" th:text="${log.details}">Details</td>
+                            <td style="text-align: right; padding-right: 2rem; color: var(--text-muted); font-size: 0.8rem; font-weight: 500;" th:text="${#temporals.format(log.timestamp,'MMM dd, HH:mm')}">Time</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </main>
 </div>

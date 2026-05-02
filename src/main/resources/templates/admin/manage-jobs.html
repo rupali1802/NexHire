@@ -20,30 +20,48 @@
 
         <div th:if="${jobs.isEmpty()}" class="empty-state"><h3>No jobs on the platform</h3><p>Jobs will appear here when employers post them.</p></div>
 
-        <div th:if="${!jobs.isEmpty()}" class="table-wrapper">
-            <table>
-                <thead><tr><th>Title</th><th>Employer</th><th>Location</th><th>Type</th><th>Posted</th><th>Status</th><th>Actions</th></tr></thead>
-                <tbody>
-                    <tr th:each="job : ${jobs}">
-                        <td class="fw-600" th:text="${job.title}">Title</td>
-                        <td class="text-sm" th:text="${job.employer.fullName}">Employer</td>
-                        <td class="text-sm" th:text="${job.location}">Location</td>
-                        <td><span class="badge badge-primary" th:text="${job.jobType.displayName}">Type</span></td>
-                        <td class="text-sm" th:text="${#temporals.format(job.postedAt,'MMM dd, yyyy')}">Date</td>
-                        <td><span class="badge" th:classappend="${job.active ? 'badge-success' : 'badge-danger'}" th:text="${job.active ? 'Active' : 'Inactive'}">St</span></td>
-                        <td>
-                            <div style="display:flex;gap:0.4rem">
-                                <form th:action="@{/admin/toggle-job/{id}(id=${job.id})}" method="post" style="margin:0">
-                                    <button type="submit" class="btn btn-sm" th:classappend="${job.active ? 'btn-secondary' : 'btn-success'}" th:text="${job.active ? 'Deactivate' : 'Activate'}">Toggle</button>
-                                </form>
-                                <form th:action="@{/admin/delete-job/{id}(id=${job.id})}" method="post" style="margin:0">
-                                    <button type="submit" class="btn btn-sm btn-danger" data-confirm="Delete this job permanently?">Delete</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <div th:if="${!jobs.isEmpty()}" class="card" style="overflow: hidden;">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="padding-left: 1.5rem;">Job Title</th>
+                            <th>Employer</th>
+                            <th>Location</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th style="text-align: right; padding-right: 1.5rem;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="job : ${jobs}">
+                            <td style="padding-left: 1.5rem;">
+                                <div style="font-weight: 600; color: var(--text-primary);" th:text="${job.title}">Job Title</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="${#temporals.format(job.postedAt,'MMM dd, yyyy')}">Date</div>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <div class="company-logo" style="width: 24px; height: 24px; font-size: 0.7rem; border-radius: 6px;" th:text="${job.employer.company != null ? job.employer.company.substring(0,1) : 'C'}">C</div>
+                                    <span th:text="${job.employer.company != null ? job.employer.company : job.employer.fullName}">Employer</span>
+                                </div>
+                            </td>
+                            <td class="text-sm" th:text="${job.location}">Location</td>
+                            <td><span class="badge badge-outline" th:text="${job.jobType.displayName}">Type</span></td>
+                            <td><span class="badge" th:classappend="${job.active ? 'badge-success' : 'match-low'}" th:text="${job.active ? 'Active' : 'Hidden'}">Status</span></td>
+                            <td style="text-align: right; padding-right: 1.5rem;">
+                                <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                                    <form th:action="@{/admin/toggle-job/{id}(id=${job.id})}" method="post" style="margin:0">
+                                        <button type="submit" class="btn btn-sm" th:classappend="${job.active ? 'btn-outline' : 'btn-primary'}" th:text="${job.active ? 'Deactivate' : 'Activate'}">Toggle</button>
+                                    </form>
+                                    <form th:action="@{/admin/delete-job/{id}(id=${job.id})}" method="post" style="margin:0">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this job permanently?')">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </main>
 </div>

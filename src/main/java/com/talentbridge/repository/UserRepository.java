@@ -24,6 +24,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(String name, String email);
 
+    List<User> findByRoleAndFullNameContainingIgnoreCase(Role role, String name);
+
     Optional<User> findByVerificationToken(String token);
 
     @Query("SELECT YEAR(u.createdAt), WEEK(u.createdAt), COUNT(u) FROM User u GROUP BY YEAR(u.createdAt), WEEK(u.createdAt) ORDER BY YEAR(u.createdAt) ASC, WEEK(u.createdAt) ASC")

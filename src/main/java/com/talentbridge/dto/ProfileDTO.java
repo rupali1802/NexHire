@@ -19,6 +19,7 @@ public class ProfileDTO {
     private String experience;
     private String education;
     private String company;
+    private String linkedinUrl;
 
     // Getters and Setters
 
@@ -42,4 +43,7 @@ public class ProfileDTO {
 
     public String getCompany() { return company; }
     public void setCompany(String company) { this.company = company; }
+
+    public String getLinkedinUrl() { return linkedinUrl; }
+    public void setLinkedinUrl(String linkedinUrl) { this.linkedinUrl = linkedinUrl; }
 }

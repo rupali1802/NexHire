@@ -1,83 +1,131 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/header :: head('My Applications')}"></head>
-<body>
+<body style="background: var(--bg-secondary);">
 <nav th:replace="~{fragments/header :: navbar}"></nav>
-<div class="app-layout">
-    <aside th:replace="~{fragments/sidebar :: student-sidebar}"></aside>
-    <main class="main-content">
-        <div class="page-header"><h1>My Applications</h1><p>Track all your job applications and their status</p></div>
 
-        <div th:if="${applications.isEmpty()}" class="empty-state"><h3>No applications yet</h3><p>Browse jobs and apply to start tracking your progress.</p>
-            <a th:href="@{/student/browse-jobs}" class="btn btn-primary mt-2">Browse Jobs</a></div>
+<div class="container section" style="padding-top: 2rem;">
+    <div class="fade-up" style="margin-bottom: 3rem;">
+        <h1 style="font-size: 2.25rem; margin-bottom: 0.5rem;">Application <span class="highlight">Tracker</span></h1>
+        <p style="color: var(--text-secondary);">Track your journey with top employers in real-time.</p>
+    </div>
 
-        <div th:each="app : ${applications}" class="card mb-2">
-            <div class="card-body">
-                <div class="flex-between">
+    <div th:if="${applications.isEmpty()}" class="card fade-up" style="text-align: center; padding: 5rem 2rem;">
+        <div style="font-size: 4rem; margin-bottom: 1.5rem;">📋</div>
+        <h3>No applications yet</h3>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Start your career journey today by applying to jobs.</p>
+        <a th:href="@{/student/browse-jobs}" class="btn btn-primary">Browse Open Roles</a>
+    </div>
+
+    <div th:if="${!applications.isEmpty()}" style="display: grid; gap: 2rem;">
+        <div th:each="app : ${applications}" class="card fade-up" style="padding: 0; overflow: hidden;">
+            <div style="padding: 1.5rem; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border);">
+                <div>
+                    <h3 style="font-size: 1.25rem; margin-bottom: 0.25rem;">
+                        <a th:href="@{/student/job/{id}(id=${app.job.id})}" th:text="${app.job.title}" style="text-decoration: none; color: var(--text-primary);">Job Title</a>
+                    </h3>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <p style="font-size: 0.9rem; color: var(--text-secondary);" th:text="${app.job.employer.company != null ? app.job.employer.company : app.job.employer.fullName}">Company</p>
+                        <button th:if="${app.status.name() == 'SHORTLISTED'}" th:onclick="'openChat(\'' + ${app.job.employer.email} + '\', \'' + ${app.job.employer.fullName} + '\')'" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.75rem;">💬 Chat with Employer</button>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <button th:onclick="'printSummary(' + ${app.id} + ')'" class="btn btn-outline no-print" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; display: flex; align-items: center; gap: 0.4rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        Download Summary
+                    </button>
+                    <div class="badge" th:classappend="${app.status.name() == 'APPLIED' ? 'match-mid' : (app.status.name() == 'SHORTLISTED' ? 'match-high' : 'match-low')}" th:text="${app.status.displayName}">Status</div>
+                </div>
+            </div>
+
+            <div style="padding: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; background: var(--surface);">
+                <!-- Step 1: Applied -->
+                <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.75rem; position: relative;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; z-index: 2;">✓</div>
                     <div>
-                        <h3 style="font-size:1.1rem;font-weight:700"><a th:href="@{/student/job/{id}(id=${app.job.id})}" th:text="${app.job.title}">Title</a></h3>
-                        <div style="display:flex;align-items:center;gap:10px;">
-                            <p class="text-sm text-muted" th:text="${app.job.employer.company != null ? app.job.employer.company : app.job.employer.fullName}">Company</p>
-                            <button th:if="${app.status.name() == 'SHORTLISTED'}" th:onclick="'openChat(\'' + ${app.job.employer.email} + '\', \'' + ${app.job.employer.fullName} + '\')'" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.5rem; font-size:0.75rem;">💬 Chat</button>
+                        <h4 style="font-size: 0.85rem; margin-bottom: 0.25rem;">Applied</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);" th:text="${#temporals.format(app.appliedAt,'MMM dd, yyyy')}">Date</p>
+                    </div>
+                </div>
+
+                <!-- Step 2: Under Review -->
+                <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.75rem; position: relative;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 2;"
+                         th:styleappend="${app.reviewedAt != null or app.status.name() == 'SHORTLISTED' ? 'background: var(--accent); color: #fff;' : 'background: var(--bg-secondary); color: var(--text-muted); border: 2px solid var(--border);'}">
+                        <span th:text="${app.reviewedAt != null or app.status.name() == 'SHORTLISTED' ? '✓' : '2'}">2</span>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 0.85rem; margin-bottom: 0.25rem;">Under Review</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);" th:text="${app.reviewedAt != null ? #temporals.format(app.reviewedAt,'MMM dd, yyyy') : 'Pending'}">Status</p>
+                    </div>
+                </div>
+
+                <!-- Step 3: Decision -->
+                <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.75rem; position: relative;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 2;"
+                         th:styleappend="${app.status.name() == 'SHORTLISTED' ? 'background: var(--accent); color: #fff;' : (app.status.name() == 'REJECTED' ? 'background: #ef4444; color: #fff;' : 'background: var(--bg-secondary); color: var(--text-muted); border: 2px solid var(--border);')}">
+                        <span th:text="${app.status.name() == 'SHORTLISTED' ? '✓' : (app.status.name() == 'REJECTED' ? '✕' : '3')}">3</span>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 0.85rem; margin-bottom: 0.25rem;">Final Decision</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);" th:text="${app.shortlistedAt != null ? 'Shortlisted' : (app.rejectedAt != null ? 'Not Selected' : 'Awaiting')}">Status</p>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${app.status.name() == 'APPLIED' or app.status.name() == 'UNDER_REVIEW'}" style="padding: 1rem 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;">
+                <form th:action="@{/student/withdraw/{id}(id=${app.id})}" method="post" onsubmit="return confirm('Withdraw this application?')">
+                    <button type="submit" style="background: none; border: none; color: #ef4444; font-size: 0.8rem; cursor: pointer; font-weight: 600;">Withdraw Application</button>
+                </form>
+            </div>
+
+            <!-- Hidden Printable Template -->
+            <div th:id="'printable-' + ${app.id}" class="print-only">
+                <div style="padding: 40px; border: 2px solid #333; font-family: sans-serif; color: #333;">
+                    <h1 style="text-align: center; color: #4F46E5;">NexHire Application Summary</h1>
+                    <hr style="margin: 20px 0;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <p><strong>Candidate:</strong> <span th:text="${app.user.fullName}">Name</span></p>
+                            <p><strong>Email:</strong> <span th:text="${app.user.email}">Email</span></p>
+                        </div>
+                        <div style="text-align: right;">
+                            <p><strong>Applied Date:</strong> <span th:text="${#temporals.format(app.appliedAt,'MMMM dd, yyyy')}">Date</span></p>
+                            <p><strong>Status:</strong> <span th:text="${app.status.displayName}">Status</span></p>
                         </div>
                     </div>
-                    <span class="badge"
-                          th:classappend="${app.status.name() == 'APPLIED'} ? 'badge-info' : (${app.status.name() == 'UNDER_REVIEW'} ? 'badge-warning' : (${app.status.name() == 'SHORTLISTED'} ? 'badge-success' : (${app.status.name() == 'WITHDRAWN'} ? 'badge-secondary' : 'badge-danger')))"
-                          th:text="${app.status.displayName}">Status</span>
-                </div>
-                <div class="timeline mt-2">
-                    <div class="timeline-item completed">
-                        <div class="timeline-marker">1</div>
-                        <div class="timeline-content"><h4>Applied</h4><p th:text="${#temporals.format(app.appliedAt,'MMM dd, yyyy HH:mm')}">Date</p></div>
+                    <div style="margin-top: 30px; padding: 20px; background: #f9fafb; border-radius: 8px;">
+                        <h2 style="font-size: 1.2rem; margin-bottom: 10px;">Position Details</h2>
+                        <p><strong>Job Title:</strong> <span th:text="${app.job.title}">Title</span></p>
+                        <p><strong>Company:</strong> <span th:text="${app.job.employer.company != null ? app.job.employer.company : app.job.employer.fullName}">Company</span></p>
+                        <p><strong>Location:</strong> <span th:text="${app.job.location}">Location</span></p>
                     </div>
-                    <div class="timeline-item" th:classappend="${app.reviewedAt != null ? 'completed' : ''} + ' ' + ${app.status.name() == 'UNDER_REVIEW' ? 'active' : ''}">
-                        <div class="timeline-marker">2</div>
-                        <div class="timeline-content"><h4>Under Review</h4>
-                            <p th:if="${app.reviewedAt != null}" th:text="${#temporals.format(app.reviewedAt,'MMM dd, yyyy HH:mm')}">Date</p>
-                            <p th:if="${app.reviewedAt == null}">Pending</p></div>
+                    <div style="margin-top: 40px; text-align: center; font-size: 0.8rem; color: #666;">
+                        This is an official application summary generated by NexHire Portal.
                     </div>
-                    <div th:if="${app.status.name() == 'SHORTLISTED'}" class="timeline-item completed">
-                        <div class="timeline-marker">3</div>
-                        <div class="timeline-content"><h4>Shortlisted ✓</h4>
-                            <p th:if="${app.shortlistedAt != null}" th:text="${#temporals.format(app.shortlistedAt,'MMM dd, yyyy HH:mm')}">Date</p></div>
-                    </div>
-                    <div th:if="${app.status.name() == 'REJECTED'}" class="timeline-item rejected">
-                        <div class="timeline-marker">✕</div>
-                        <div class="timeline-content"><h4>Not Selected</h4>
-                            <p th:if="${app.rejectedAt != null}" th:text="${#temporals.format(app.rejectedAt,'MMM dd, yyyy HH:mm')}">Date</p></div>
-                    </div>
-                    <div th:if="${app.status.name() == 'APPLIED' or app.status.name() == 'UNDER_REVIEW'}" class="timeline-item">
-                        <div class="timeline-marker">3</div>
-                        <div class="timeline-content"><h4>Decision</h4><p>Awaiting employer decision</p></div>
-                    </div>
-                    <div th:if="${app.status.name() == 'WITHDRAWN'}" class="timeline-item rejected">
-                        <div class="timeline-marker">✕</div>
-                        <div class="timeline-content"><h4>Withdrawn</h4><p>You withdrew this application</p></div>
-                    </div>
-                </div>
-                <div th:if="${app.status.name() == 'APPLIED'}" class="flex-between mt-2 pt-1" style="border-top:1px solid var(--border)">
-                    <p class="text-xs text-muted">You can withdraw this application if you no longer wish to be considered.</p>
-                    <form th:action="@{/student/withdraw/{id}(id=${app.id})}" method="post" onsubmit="return confirm('Are you sure you want to withdraw this application? This action cannot be undone.')">
-                        <button type="submit" class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger)">Withdraw Application</button>
-                    </form>
                 </div>
             </div>
         </div>
-    </main>
+    </div>
 </div>
 
-<!-- Chat Widget Modal -->
-<div id="chatModal" class="chat-modal">
-    <div class="chat-header">
-        <span id="chatRecipientName">Employer Name</span>
-        <button class="chat-close" onclick="closeChat()">×</button>
-    </div>
-    <div id="chatMessages" class="chat-messages">
-        <!-- Messages populate here -->
-    </div>
-    <div class="chat-input-area">
-        <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="if(event.key === 'Enter') sendMessage()">
-        <button onclick="sendMessage()">➤</button>
+<!-- Chat Modal Redesigned -->
+<div id="chatModal" class="chat-modal" style="display: none;">
+    <div class="chat-content card" style="width: 400px; height: 500px; padding: 0; overflow: hidden; position: fixed; bottom: 2rem; right: 2rem; z-index: 1000; box-shadow: 0 20px 40px rgba(0,0,0,0.4);">
+        <div style="padding: 1.25rem; background: var(--accent); color: #fff; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem;" id="chatRecipientInit">E</div>
+                <span id="chatRecipientName" style="font-weight: 700;">Employer Name</span>
+            </div>
+            <button onclick="closeChat()" style="background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">×</button>
+        </div>
+        <div id="chatMessages" style="flex: 1; padding: 1.5rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; background: var(--bg-secondary);">
+            <!-- Messages pop here -->
+        </div>
+        <div style="padding: 1rem; background: var(--surface); border-top: 1px solid var(--border); display: flex; gap: 0.75rem;">
+            <input type="text" id="chatInput" placeholder="Type a message..." style="flex: 1; padding: 0.75rem; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-secondary);" onkeypress="if(event.key === 'Enter') sendMessage()">
+            <button onclick="sendMessage()" class="btn btn-primary" style="padding: 0.5rem 1rem;">Send</button>
+        </div>
     </div>
 </div>
 
@@ -89,6 +137,51 @@
     document.addEventListener('DOMContentLoaded', function() {
         connectChat();
     });
+    
+    const originalOpenChat = window.openChat;
+    window.openChat = function(email, name) {
+        document.getElementById('chatModal').style.display = 'block';
+        document.getElementById('chatRecipientName').innerText = name;
+        document.getElementById('chatRecipientInit').innerText = name.charAt(0);
+        originalOpenChat(email, name);
+    };
+    
+    window.closeChat = function() {
+        document.getElementById('chatModal').style.display = 'none';
+    };
+
+    window.printSummary = function(id) {
+        const printableContent = document.getElementById('printable-' + id).innerHTML;
+        const originalContent = document.body.innerHTML;
+        document.body.innerHTML = printableContent;
+        window.print();
+        document.body.innerHTML = originalContent;
+        window.location.reload(); // Reload to restore event listeners
+    };
 </script>
+
+<style>
+    #chatMessages div {
+        max-width: 80%;
+        padding: 0.75rem 1rem;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+    .message-sent {
+        align-self: flex-end;
+        background: var(--accent);
+        color: #fff;
+        border-bottom-right-radius: 2px !important;
+    }
+    .message-received {
+        align-self: flex-start;
+        background: var(--surface);
+        color: var(--text-primary);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 2px !important;
+    }
+</style>
 </body>
 </html>
+

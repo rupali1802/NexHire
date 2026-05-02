@@ -1,73 +1,115 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/header :: head('My Profile')}"></head>
-<body>
+<body style="background: var(--bg-secondary);">
 <nav th:replace="~{fragments/header :: navbar}"></nav>
-<div class="app-layout">
-    <aside th:replace="~{fragments/sidebar :: student-sidebar}"></aside>
-    <main class="main-content">
-        <div class="page-header"><h1>My Profile</h1><p>Manage your personal information and resume</p></div>
-        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
-            <div class="card">
-                <div class="card-header">Personal Information</div>
-                <div class="card-body">
-                    <form th:action="@{/student/profile}" th:object="${profileDTO}" method="post">
-                        <div class="form-group"><label class="form-label">Full Name</label>
-                            <input type="text" th:field="*{fullName}" class="form-control">
-                            <div th:if="${#fields.hasErrors('fullName')}" class="form-error" th:errors="*{fullName}"></div></div>
-                        <div class="form-group"><label class="form-label">Email</label>
-                            <input type="email" th:field="*{email}" class="form-control" readonly style="opacity:0.6"></div>
-                        <div class="form-group"><label class="form-label">Phone</label>
-                            <input type="text" th:field="*{phone}" class="form-control" placeholder="Your phone number"></div>
-                        <div class="form-group"><label class="form-label">Education</label>
-                            <textarea th:field="*{education}" class="form-control" rows="3" placeholder="e.g., B.Tech CSE, XYZ University, 2024"></textarea></div>
-                        <div class="form-group"><label class="form-label">Skills</label>
-                            <textarea th:field="*{skills}" class="form-control" rows="3" placeholder="e.g., Java, Spring Boot, React, SQL"></textarea></div>
-                        <div class="form-group"><label class="form-label">Experience</label>
-                            <textarea th:field="*{experience}" class="form-control" rows="3" placeholder="e.g., 1 year internship at ABC Corp"></textarea></div>
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
-                    </form>
-                </div>
+<div class="container section" style="padding-top: 2rem;">
+    <div class="fade-up" style="margin-bottom: 3rem;">
+        <h1 style="font-size: 2.25rem; margin-bottom: 0.5rem;">Professional <span class="highlight">Identity</span></h1>
+        <p style="color: var(--text-secondary);">Your profile is your digital business card. Keep it up to date.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; align-items: start;">
+        <!-- Left Column: Form -->
+        <div class="card" style="padding: 2rem;">
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+                <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(79, 70, 229, 0.1); color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">👤</div>
+                <h3 style="font-size: 1.25rem;">Personal Details</h3>
             </div>
-            <div>
-                <div class="card mb-2">
-                    <div class="card-header">Resume</div>
-                    <div class="card-body">
-                        <div th:if="${user.resumePath != null}" class="mb-2">
-                            <span class="badge badge-success">✓ Resume Uploaded</span>
-                            <p class="text-sm text-muted mt-1" th:text="${user.resumePath}">filename.pdf</p>
-                        </div>
-                        <div th:if="${user.resumePath == null}" class="mb-2">
-                            <span class="badge badge-warning">No resume uploaded</span>
-                        </div>
-                        <form th:action="@{/student/upload-resume}" method="post" enctype="multipart/form-data">
-                            <div class="form-group">
-                                <label class="form-label" id="fileLabel">Choose File (PDF, DOC, DOCX — Max 5MB)</label>
-                                <input type="file" name="resume" id="resumeInput" class="form-control" accept=".pdf,.doc,.docx" required>
-                            </div>
-                            <div style="display:flex;gap:0.5rem">
-                                <button type="submit" class="btn btn-primary btn-sm">Upload Resume</button>
-                                <a th:href="@{/student/download-resume}" class="btn btn-outline btn-sm">Download PDF Resume</a>
-                            </div>
-                        </form>
+            
+            <form th:action="@{/student/profile}" th:object="${profileDTO}" method="post">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" th:field="*{fullName}" placeholder="Enter your full name" required>
+                    <div th:if="${#fields.hasErrors('fullName')}" style="color: #ef4444; font-size: 0.75rem; margin-top: 0.25rem;" th:errors="*{fullName}"></div>
+                </div>
+
+                <div class="input-group">
+                    <label>Email Address (ReadOnly)</label>
+                    <input type="email" th:field="*{email}" readonly style="background: var(--bg-secondary); cursor: not-allowed; opacity: 0.7;">
+                </div>
+
+                <div class="input-group">
+                    <label>Phone Number</label>
+                    <input type="text" th:field="*{phone}" placeholder="+91 00000 00000">
+                </div>
+
+                <div class="input-group">
+                    <label>LinkedIn Profile URL</label>
+                    <input type="url" th:field="*{linkedinUrl}" placeholder="https://linkedin.com/in/username">
+                </div>
+
+                <div class="input-group">
+                    <label>Education</label>
+                    <textarea th:field="*{education}" placeholder="Degree, University, Year..." rows="3"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Technical Skills</label>
+                    <textarea th:field="*{skills}" placeholder="e.g. Java, Python, React, SQL..." rows="3"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Work Experience</label>
+                    <textarea th:field="*{experience}" placeholder="Previous roles or internships..." rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; margin-top: 1rem;">Update My Profile</button>
+            </form>
+        </div>
+
+        <!-- Right Column: Resume & Summary -->
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            <!-- Resume Management -->
+            <div class="card" style="padding: 2rem;">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+                    <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">📄</div>
+                    <h3 style="font-size: 1.25rem;">Resume</h3>
+                </div>
+
+                <div style="padding: 1.5rem; border: 2px dashed var(--border); border-radius: 15px; text-align: center; margin-bottom: 1.5rem; background: var(--bg-secondary);">
+                    <div th:if="${user.resumePath != null}">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">📑</div>
+                        <p style="font-weight: 700; margin-bottom: 0.25rem;" th:text="${user.resumePath}">resume.pdf</p>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);">Uploaded successfully</p>
+                    </div>
+                    <div th:if="${user.resumePath == null}">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.5;">📤</div>
+                        <p style="font-weight: 700; color: var(--text-muted);">No resume found</p>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);">Please upload your latest CV</p>
                     </div>
                 </div>
-                <div class="card">
-                    <div class="card-header">Profile Summary</div>
-                    <div class="card-body">
-                        <div class="mb-1"><span class="text-sm fw-600">Name:</span> <span class="text-sm" th:text="${user.fullName}">-</span></div>
-                        <div class="mb-1"><span class="text-sm fw-600">Email:</span> <span class="text-sm" th:text="${user.email}">-</span></div>
-                        <div class="mb-1"><span class="text-sm fw-600">Phone:</span> <span class="text-sm" th:text="${user.phone ?: 'Not set'}">-</span></div>
-                        <div class="mb-1"><span class="text-sm fw-600">Member since:</span> <span class="text-sm" th:text="${#temporals.format(user.createdAt,'MMM dd, yyyy')}">-</span></div>
+
+                <form th:action="@{/student/upload-resume}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <input type="file" name="resume" accept=".pdf,.doc,.docx" required style="font-size: 0.8rem; color: var(--text-secondary);">
+                    <button type="submit" class="btn btn-outline" style="width: 100%;">Upload New Resume</button>
+                </form>
+            </div>
+
+            <!-- Profile Summary Card -->
+            <div class="card" style="padding: 2rem; background: var(--accent); color: #fff;">
+                <h3 style="font-size: 1rem; margin-bottom: 1.5rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px;">Member Status</h3>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div>
+                        <p style="font-size: 0.7rem; opacity: 0.7; margin-bottom: 0.25rem;">ACCOUNT TYPE</p>
+                        <p style="font-weight: 700;">Student Professional</p>
+                    </div>
+                    <div>
+                        <p style="font-size: 0.7rem; opacity: 0.7; margin-bottom: 0.25rem;">MEMBER SINCE</p>
+                        <p style="font-weight: 700;" th:text="${#temporals.format(user.createdAt,'MMMM dd, yyyy')}">January 2024</p>
+                    </div>
+                    <div>
+                        <p style="font-size: 0.7rem; opacity: 0.7; margin-bottom: 0.25rem;">CURRENT EMAIL</p>
+                        <p style="font-weight: 700; font-size: 0.9rem;" th:text="${user.email}">user@example.com</p>
                     </div>
                 </div>
             </div>
         </div>
-    </main>
+    </div>
 </div>
-<script th:src="@{/js/app.js}"></script>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
+

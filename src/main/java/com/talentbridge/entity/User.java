@@ -60,6 +60,14 @@ public class User {
     @Column(length = 100)
     private String resetToken;
 
+    @Column(length = 255)
+    private String linkedinUrl;
+
+    @Column(length = 6)
+    private String otpCode;
+
+    private LocalDateTime otpExpiry;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -168,4 +176,13 @@ public class User {
 
     public String getVerificationToken() { return verificationToken; }
     public void setVerificationToken(String verificationToken) { this.verificationToken = verificationToken; }
+
+    public String getLinkedinUrl() { return linkedinUrl; }
+    public void setLinkedinUrl(String linkedinUrl) { this.linkedinUrl = linkedinUrl; }
+
+    public String getOtpCode() { return otpCode; }
+    public void setOtpCode(String otpCode) { this.otpCode = otpCode; }
+
+    public LocalDateTime getOtpExpiry() { return otpExpiry; }
+    public void setOtpExpiry(LocalDateTime otpExpiry) { this.otpExpiry = otpExpiry; }
 }

@@ -1,63 +1,121 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/header :: head('Post Job')}"></head>
-<body>
+<body style="background: var(--bg-secondary);">
 <nav th:replace="~{fragments/header :: navbar}"></nav>
-<div class="app-layout">
-    <aside th:replace="~{fragments/sidebar :: employer-sidebar}"></aside>
-    <main class="main-content">
-        <div class="page-header"><h1>Post a New Job</h1><p>Fill in the details to create a new job listing</p></div>
-        <div class="card" style="max-width:700px">
-            <div class="card-body">
+
+<div class="container section" style="padding-top: 2rem;">
+    <div class="fade-up" style="max-width: 900px; margin: 0 auto;">
+        <div style="margin-bottom: 3rem; text-align: center;">
+            <h1 style="font-size: 2.25rem; margin-bottom: 0.5rem;">Create <span class="highlight">New Listing</span></h1>
+            <p style="color: var(--text-secondary);">Fill in the details to reach the top talent on NexHire.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; align-items: start;">
+            <!-- Form -->
+            <div class="card" style="padding: 2rem;">
                 <form th:action="@{/employer/post-job}" th:object="${jobDTO}" method="post">
-                    <div class="form-group"><label class="form-label">Job Title *</label>
-                        <input type="text" th:field="*{title}" class="form-control" placeholder="e.g., Senior Java Developer">
-                        <div th:if="${#fields.hasErrors('title')}" class="form-error" th:errors="*{title}"></div></div>
-                    <div class="form-group"><label class="form-label">Description *</label>
-                        <textarea th:field="*{description}" class="form-control" rows="5" placeholder="Describe the role, responsibilities, and requirements"></textarea>
-                        <div th:if="${#fields.hasErrors('description')}" class="form-error" th:errors="*{description}"></div></div>
-                    <div class="form-group"><label class="form-label">Skills Required</label>
-                        <input type="text" th:field="*{skillsRequired}" class="form-control" placeholder="e.g., Java, Spring Boot, MySQL (comma-separated)"></div>
-                    <div class="form-row">
-                        <div class="form-group"><label class="form-label">Location *</label>
-                            <input type="text" th:field="*{location}" class="form-control" placeholder="e.g., Bangalore, India">
-                            <div th:if="${#fields.hasErrors('location')}" class="form-error" th:errors="*{location}"></div></div>
-                        <div class="form-group"><label class="form-label">Job Type *</label>
-                            <select th:field="*{jobType}" class="form-control">
-                                <option value="">— Select —</option>
+                    <div class="input-group">
+                        <label>Job Title *</label>
+                        <input type="text" th:field="*{title}" placeholder="e.g. Senior Backend Engineer" required>
+                        <div th:if="${#fields.hasErrors('title')}" style="color: #ef4444; font-size: 0.75rem; margin-top: 0.25rem;" th:errors="*{title}"></div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Job Description *</label>
+                        <textarea th:field="*{description}" placeholder="Role responsibilities, daily tasks, and company culture..." rows="6" required></textarea>
+                        <div th:if="${#fields.hasErrors('description')}" style="color: #ef4444; font-size: 0.75rem; margin-top: 0.25rem;" th:errors="*{description}"></div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Required Skills (Comma separated)</label>
+                        <input type="text" th:field="*{skillsRequired}" placeholder="e.g. Java, AWS, React, Docker">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="input-group">
+                            <label>Location *</label>
+                            <input type="text" th:field="*{location}" placeholder="e.g. Remote or Bangalore" required>
+                            <div th:if="${#fields.hasErrors('location')}" style="color: #ef4444; font-size: 0.75rem; margin-top: 0.25rem;" th:errors="*{location}"></div>
+                        </div>
+                        <div class="input-group">
+                            <label>Job Type *</label>
+                            <select th:field="*{jobType}" required>
+                                <option value="">Select Type</option>
                                 <option th:each="jt : ${jobTypes}" th:value="${jt}" th:text="${jt.displayName}"></option>
                             </select>
-                            <div th:if="${#fields.hasErrors('jobType')}" class="form-error" th:errors="*{jobType}"></div></div>
+                            <div th:if="${#fields.hasErrors('jobType')}" style="color: #ef4444; font-size: 0.75rem; margin-top: 0.25rem;" th:errors="*{jobType}"></div>
+                        </div>
                     </div>
-                    <div class="form-row">
-                        <div class="form-group"><label class="form-label">Minimum Salary (₹)</label>
-                            <input type="number" th:field="*{salaryMin}" class="form-control" placeholder="e.g., 500000"></div>
-                        <div class="form-group"><label class="form-label">Maximum Salary (₹)</label>
-                            <input type="number" th:field="*{salaryMax}" class="form-control" placeholder="e.g., 1000000"></div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="input-group">
+                            <label>Min Salary (₹)</label>
+                            <input type="number" th:field="*{salaryMin}" placeholder="e.g. 800000">
+                        </div>
+                        <div class="input-group">
+                            <label>Max Salary (₹)</label>
+                            <input type="number" th:field="*{salaryMax}" placeholder="e.g. 1500000">
+                        </div>
                     </div>
-                    <div class="form-row">
-                        <div class="form-group"><label class="form-label">Experience Level</label>
-                            <select th:field="*{experienceLevel}" class="form-control">
-                                <option value="">— Select —</option>
-                                <option value="Entry">Entry Level</option>
-                                <option value="Mid">Mid Level</option>
-                                <option value="Senior">Senior Level</option>
-                            </select></div>
-                        <div class="form-group"><label class="form-label">Application Deadline</label>
-                            <input type="date" th:field="*{applicationDeadline}" class="form-control"></div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="input-group">
+                            <label>Experience Level</label>
+                            <select th:field="*{experienceLevel}">
+                                <option value="">Select Level</option>
+                                <option value="Fresher">Fresher</option>
+                                <option value="1–3 years">1–3 years</option>
+                                <option value="Mid-level">Mid-level</option>
+                                <option value="Senior">Senior</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Application Deadline</label>
+                            <input type="date" th:field="*{applicationDeadline}">
+                        </div>
                     </div>
-                    <div class="form-group" style="margin-top: 5px; margin-bottom: 20px;">
-                        <label class="checkbox-label" style="color: var(--text-primary); font-weight: 600;">
-                            <input type="checkbox" th:field="*{urgent}">
-                            <span>Mark as Urgent (Hiring Now)</span>
-                        </label>
+
+                    <div style="margin: 1.5rem 0; padding: 1rem; background: var(--bg-secondary); border-radius: 12px; display: flex; align-items: center; gap: 1rem;">
+                        <input type="checkbox" th:field="*{urgent}" style="width: 20px; height: 20px; accent-color: var(--accent);">
+                        <label th:for="urgent1" style="font-weight: 600; cursor: pointer;">Mark as Urgent Hiring 🔥</label>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-lg">Publish Job</button>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; margin-top: 1rem;">Publish Job Posting</button>
                 </form>
             </div>
+
+            <!-- Pro Tips -->
+            <aside>
+                <div class="card" style="padding: 1.5rem; background: rgba(79, 70, 229, 0.05); border: 1px solid rgba(79, 70, 229, 0.2);">
+                    <h3 style="font-size: 1rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="font-size: 1.25rem;">💡</span> Recruiter Pro Tips
+                    </h3>
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 1.25rem; font-size: 0.85rem; color: var(--text-secondary);">
+                        <li>
+                            <strong style="color: var(--text-primary); display: block; margin-bottom: 0.25rem;">Clear Job Title</strong>
+                            Use specific titles like "Senior React Developer" instead of just "Developer".
+                        </li>
+                        <li>
+                            <strong style="color: var(--text-primary); display: block; margin-bottom: 0.25rem;">Salary Transparency</strong>
+                            Listings with salary ranges get 60% more applications.
+                        </li>
+                        <li>
+                            <strong style="color: var(--text-primary); display: block; margin-bottom: 0.25rem;">Define Skills</strong>
+                            List the top 3-5 essential skills to improve candidate matching.
+                        </li>
+                        <li>
+                            <strong style="color: var(--text-primary); display: block; margin-bottom: 0.25rem;">Urgent Badge</strong>
+                            Use the "Urgent" flag for roles you need to fill within 15 days.
+                        </li>
+                    </ul>
+                </div>
+            </aside>
         </div>
-    </main>
+    </div>
 </div>
-<script th:src="@{/js/app.js}"></script>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
+
